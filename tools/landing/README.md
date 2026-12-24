@@ -15,4 +15,6 @@ python3 tools/landing/build.py
 
 The logo was hand-traced from a photo of the original artwork, and one petal is rotated five times. These JSON files are now the master copy of the artwork.
 
-Variants: `index.html` (white lattice), `index-no-grid.html`, `index-stained-glass.html`, `index-wood-and-glass.html` (uses `wood.jpg`), and `index-glass-panel.html`: Caroline's current favourite. It has the stained-glass wall photo (`glass-wall.jpg`) as the background, a golden-yellow flower with a white outline shown from the start, and white logo lines.
+`index.html` is the front door of the website: the stained-glass wall (`glass-wall.jpg`) with the golden-yellow flower. It leads to `invitation.html`, and sends returning guests straight to `home.html` (add `?intro` to the address to see it anyway).
+
+The other variants are earlier designs, kept for reference: `index-white-grid.html`, `index-no-grid.html`, `index-stained-glass.html`, `index-wood-and-glass.html` (uses `wood.jpg`) and `index-ceiling.html` (uses `ceiling.jpg`).

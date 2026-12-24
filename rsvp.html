@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>RSVP · Caroline &amp; Suraj</title>
+  <link rel="icon" href="logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body class="paper rsvp-page" style="--on-top: var(--cream)">
+  <a class="wordmark" href="home.html">Caroline &amp; Suraj</a>
+  <nav class="logo-menu" aria-label="Pages">
+    <button type="button" class="logo-button" aria-expanded="false" aria-controls="menu-panel">
+      <img src="logo.svg" alt="" width="68" height="68"><span class="logo-word">Menu</span>
+    </button>
+    <div class="menu-panel paper" id="menu-panel"><ul><li><a href="home.html">Home</a></li><li><a href="schedule.html">Schedule</a><ul><li><a href="schedule-day-1.html">Day 1: Mehendi</a></li><li><a href="schedule-day-2.html">Day 2: Wedding Ceremony and Reception</a></li><li><a href="schedule-day-3.html">Day 3: Pheras, Reception &amp; Sangeet</a></li></ul></li><li><a href="travel.html">Travel &amp; Accommodations</a></li><li><a href="guide.html">Guide to Sevilla</a></li><li><a href="story.html">Our Story</a></li><li><a href="photos.html">Engagement Photos</a></li><li><a href="faq.html">FAQ</a></li><li><a href="rsvp.html" aria-current="page">RSVP</a></li></ul></div>
+  </nav>
+  <main>
+    <header class="masthead paper" style="--paper: var(--brown); --ink: var(--cream); --read: var(--cream)">
+      <div class="wrap"><h1>RSVP</h1><div class="cut" data-window="flower" data-photo="glass" data-zoom="900"></div></div>
+    </header>
+    <div class="body wrap">
+      <p class="lede">Please reply by January 31, 2027.</p>
+      <form data-endpoint="">
+        <label>Your full name<input name="name" autocomplete="name" required></label>
+        <label>Email<input type="email" name="email" autocomplete="email" required></label>
+        <fieldset><legend>Will you be joining us?</legend>
+          <label class="choice"><input type="radio" name="attending" value="yes" required> Yes, I’ll be there</label>
+          <label class="choice"><input type="radio" name="attending" value="no"> Sorry, I can’t make it</label></fieldset>
+        <fieldset><legend>Which events will you come to?</legend><label class="choice"><input type="checkbox" name="events" value="Mehendi"> Day 1: Mehendi</label><label class="choice"><input type="checkbox" name="events" value="Wedding Ceremony"> Day 2: Wedding Ceremony</label><label class="choice"><input type="checkbox" name="events" value="Reception"> Day 2: Reception</label><label class="choice"><input type="checkbox" name="events" value="Pheras"> Day 3: Pheras</label><label class="choice"><input type="checkbox" name="events" value="Reception &amp; Sangeet"> Day 3: Reception &amp; Sangeet</label></fieldset>
+        <label>Names of anyone in your party you’re replying for<textarea name="party" rows="2"></textarea></label>
+        <label>Dietary requirements or allergies<textarea name="dietary" rows="2"></textarea></label>
+        <label>A song that will get you dancing<input name="song"></label>
+        <button class="button" type="submit">Send RSVP</button>
+        <p class="form-note" role="status"></p>
+      </form>
+    </div>
+  </main>
+  <footer class="site-footer paper">
+    <div class="wrap">
+      <a href="rsvp.html">RSVP by January 31, 2027</a>
+      <nav aria-label="Invitation"><a href="invitation.html">See the invitation again</a><a href="index.html?intro">Replay the opening</a></nav>
+    </div>
+  </footer>
+  <script src="invite-art.js"></script>
+  <script src="site.js"></script>
+</body>
+</html>

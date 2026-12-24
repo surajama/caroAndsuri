@@ -4,6 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Caro & Suri</title>
+  <link rel="icon" href="logo.svg">
+  <script>
+    // Guests who have already been through the invitation go straight to the website's home page.
+    // site.js leaves this note in their browser; adding ?intro to the address plays the opening again.
+    try {
+      if (false && localStorage.getItem('caro-suri-visited') && !new URLSearchParams(location.search).has('intro')) {
+        location.replace('home.html');
+      }
+    } catch (e) { /* storage blocked (e.g. private browsing): just show the opening */ }
+  </script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -623,6 +633,8 @@
         setTimeout(() => { location.href = 'invitation.html'; }, 700);
       };
       document.addEventListener('click', open);
+      // Phones may keep this page frozen mid-fade; coming back must bring the logo back too.
+      addEventListener('pageshow', () => document.body.classList.remove('leaving'));
       document.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') open(); });
     }
 

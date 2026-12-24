@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Welcome · Caroline &amp; Suraj</title>
+  <link rel="icon" href="logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body class="paper " style="--on-top: var(--cream)">
+  <a class="wordmark" href="home.html">Caroline &amp; Suraj</a>
+  <nav class="logo-menu" aria-label="Pages">
+    <button type="button" class="logo-button" aria-expanded="false" aria-controls="menu-panel">
+      <img src="logo.svg" alt="" width="68" height="68"><span class="logo-word">Menu</span>
+    </button>
+    <div class="menu-panel paper" id="menu-panel"><ul><li><a href="home.html" aria-current="page">Home</a></li><li><a href="schedule.html">Schedule</a><ul><li><a href="schedule-day-1.html">Day 1: Mehendi</a></li><li><a href="schedule-day-2.html">Day 2: Wedding Ceremony and Reception</a></li><li><a href="schedule-day-3.html">Day 3: Pheras, Reception &amp; Sangeet</a></li></ul></li><li><a href="travel.html">Travel &amp; Accommodations</a></li><li><a href="guide.html">Guide to Sevilla</a></li><li><a href="story.html">Our Story</a></li><li><a href="photos.html">Engagement Photos</a></li><li><a href="faq.html">FAQ</a></li><li><a href="rsvp.html">RSVP</a></li></ul></div>
+  </nav>
+  <main>
+    <section class="hero paper">
+      <div class="cut" data-window="flower" data-photo="glass" data-zoom="900"></div>
+      <h1>Caroline &amp; Suraj</h1>
+      <p>Three days of celebrations in Sevilla, Spain</p>
+    </section>
+    <section class="body wrap">
+      <p class="lede">We’re getting married, and we’d love you to be there. Here’s everything you need to plan your trip.</p>
+      <h2>The celebrations</h2>
+      <ol class="days">
+          <li><a class="day-card paper" href="schedule-day-1.html" style="--paper: var(--burgundy); --ink: var(--cream); --read: var(--cream)">
+            <h3>Day 1</h3><div class="cut" data-mandala="1"></div>
+            <span>Mehendi</span><span>Faena River Club</span></a></li>
+          <li><a class="day-card paper" href="schedule-day-2.html" style="--paper: var(--cream); --ink: var(--olive); --read: var(--brown)">
+            <h3>Day 2</h3><div class="cut" data-mandala="2"></div>
+            <span>Wedding Ceremony</span><span>Reception</span><span>Casa de Pilatos</span></a></li>
+          <li><a class="day-card paper" href="schedule-day-3.html" style="--paper: var(--olive); --ink: var(--cream); --read: var(--brown)">
+            <h3>Day 3</h3><div class="cut" data-mandala="4"></div>
+            <span>Pheras</span><span>Reception &amp; Sangeet</span><span>Hacienda Villanueva del Pitamo</span></a></li>
+      </ol>
+    </section>
+    <section class="rsvp-band paper">
+      <h2>RSVP by January 31, 2027</h2>
+      <a class="button" href="rsvp.html">Reply to the invitation</a>
+    </section>
+  </main>
+  <footer class="site-footer paper">
+    <div class="wrap">
+      <a href="rsvp.html">RSVP by January 31, 2027</a>
+      <nav aria-label="Invitation"><a href="invitation.html">See the invitation again</a><a href="index.html?intro">Replay the opening</a></nav>
+    </div>
+  </footer>
+  <script src="invite-art.js"></script>
+  <script src="site.js"></script>
+</body>
+</html>
