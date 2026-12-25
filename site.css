@@ -211,7 +211,7 @@ p { max-width: 62ch; text-wrap: pretty; }
   flex-direction: column;
   align-items: center;
   height: 100%;
-  padding: 30px 18px 32px;
+  padding: 30px 8px 12px;
   background-color: var(--paper);
   color: var(--ink);
   text-align: center;
@@ -220,10 +220,15 @@ p { max-width: 62ch; text-wrap: pretty; }
   transition: transform 0.35s ease;
 }
 .day-card:hover { transform: translateY(-6px); }
-.day-card .cut { width: min(60%, 180px); margin-inline: auto; padding-block: 26px; }
 .day-card h3 { font-size: 1.25em; }
 .day-card span { display: block; color: var(--read); font-weight: 500; line-height: 1.45; }
 .day-card .date { font-weight: 400; }
+.day-card .listed { margin: 14px 0 26px; }
+.day-card .venue-art { width: 100%; max-width: none; margin: auto 0 0; color: var(--read); } /* every venue stands on the same line */
+.day-card .venue-art .bold { stroke-width: 3.6; }
+.day-card .venue-art .mid { stroke-width: 2.4; }
+.day-card .venue-art .fine { stroke-width: 1.5; }
+.day-card .venue-art .logo { stroke-width: 14; }
 
 .rsvp-band { background-color: var(--brown); color: var(--cream); text-align: center; padding: clamp(56px, 8vw, 96px) var(--gutter); }
 

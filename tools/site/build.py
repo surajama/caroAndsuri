@@ -164,9 +164,10 @@ def home():
     for day in DAYS:
         first = EVENTS[day['events'][0]]
         listed = ''.join(f'<span>{esc(EVENTS[e]["name"])}</span>' for e in day['events'])
+        art = re.sub(r'role="img" aria-label="[^"]*"', 'aria-hidden="true"', drawing(day), count=1)  # the whole card is one link: keep its spoken name short
         cards += f'''
           <li><a class="day-card paper" href="{day['slug']}.html" style="{colours(first['paper'], first['ink'])}">
-            <h3>{day['name']}</h3><span class="date">{day['date'].split(',')[0]}</span><div class="cut" data-mandala="{first['card']}"></div>{listed}</a></li>'''
+            <h3>{day['name']}</h3><span class="date">{day['date'].split(',')[0]}</span><div class="listed">{listed}</div>{art}</a></li>'''
     page('home', 'Welcome', f'''    <section class="hero paper">
       <div class="cut" data-window="flower" data-photo="glass" data-zoom="900"></div>
       <h1>Caro &amp; Suri</h1>
