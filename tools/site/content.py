@@ -60,7 +60,7 @@ DAYS = [
     dict(slug='schedule-friday', name='Friday', date='May 21, 2027', theme='Meet us Where we Met', time='7PM to late',
          dress='All-white and beige, <span class="whole">semi-casual</span>', dress_icon='shirt', drawing='faena', pinterest=None, events=['mehendi']),
     dict(slug='schedule-saturday', name='Saturday', date='May 22, 2027', theme='Meet us in the Garden', time='8PM to late',
-         dress='Black tie optional', dress_icon='tuxedo', drawing=None, pinterest=None, events=['wedding', 'reception']),
+         dress='Black tie optional', dress_icon='tuxedo', drawing='pilatos', pinterest=None, events=['wedding', 'reception']),
     dict(slug='schedule-sunday', name='Sunday', date='May 23, 2027', theme='Meet us under the Stars', time='6PM to late',
          dress='Colourful Indian attire', dress_icon='kurta', drawing=None, pinterest=None, events=['pheras', 'sangeet']),
 ]

@@ -46,7 +46,7 @@ def leaf(x, y, angle, length, width, bend=0.0):
     return bow((x, y), side(1), tip) + bow(tip, side(-1), (x, y))[1:-1]
 
 
-def _inside(x, y, poly):
+def inside(x, y, poly):
     odd = False
     for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1]):
         if (y0 > y) != (y1 > y) and x < (x1 - x0) * (y - y0) / (y1 - y0) + x0:
@@ -102,7 +102,7 @@ class Drawing:
             for t0, t1 in zip(cuts, cuts[1:]):
                 m = (t0 + t1) / 2
                 a, b = [(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t) for t in (t0, t1)]
-                if any(_inside(x0 + (x1 - x0) * m, y0 + (y1 - y0) * m, poly) for poly in near):
+                if any(inside(x0 + (x1 - x0) * m, y0 + (y1 - y0) * m, poly) for poly in near):
                     if run:
                         runs.append(run)
                     run = []
@@ -116,7 +116,7 @@ class Drawing:
         for weight, pts, extra in reversed(self.items):
             if weight == 'dot':
                 (x, y), r = pts[0], extra
-                if not any(_inside(x, y, poly) for poly, _ in covers):
+                if not any(inside(x, y, poly) for poly, _ in covers):
                     dots.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}"/>')
                 continue
             if weight:
