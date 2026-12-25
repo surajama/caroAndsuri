@@ -62,15 +62,16 @@ def page(slug, title, body, body_class='', on_top='cream'):
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>{esc(title)} · Caroline &amp; Suraj</title>
+  <title>{esc(title)} · Caro &amp; Suri</title>
   <link rel="icon" href="logo.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="fonts/fonts.css">
   <link rel="stylesheet" href="site.css">
 </head>
 <body class="paper {body_class}" style="--on-top: var(--{on_top})">
-  <a class="wordmark" href="home.html">Caroline &amp; Suraj</a>
+  <a class="wordmark" href="home.html">Caro &amp; Suri</a>
   <nav class="logo-menu" aria-label="Pages">
     <button type="button" class="logo-button" aria-expanded="false" aria-controls="menu-panel">
       <img src="logo.svg" alt="" width="68" height="68"><span class="logo-word">Menu</span>
@@ -113,7 +114,7 @@ def home():
             <em>{day['theme']}</em>{listed}<span class="venue">{first['venue']}</span></a></li>'''
     page('home', 'Welcome', f'''    <section class="hero paper">
       <div class="cut" data-window="flower" data-photo="glass" data-zoom="900"></div>
-      <h1>Caroline &amp; Suraj</h1>
+      <h1>Caro &amp; Suri</h1>
       <p>{DATES}<br>Sevilla, Spain</p>
     </section>
     <section class="body wrap">
@@ -233,7 +234,7 @@ def photos():
     folder = ROOT / 'photos' / 'engagement'
     found = sorted(f for f in folder.glob('*') if f.suffix.lower() in ('.jpg', '.jpeg', '.png', '.webp'))
     if found:
-        shots = ''.join(f'<img src="photos/engagement/{quote(f.name)}" alt="Caroline and Suraj, engagement photo {k}" loading="lazy">' for k, f in enumerate(found, 1))
+        shots = ''.join(f'<img src="photos/engagement/{quote(f.name)}" alt="Caro and Suri, engagement photo {k}" loading="lazy">' for k, f in enumerate(found, 1))
         intro = ''
     else:
         looks = [('lilac', 'flower', 900), ('olive', 'square', 460), ('burgundy', 'mehendiFrame', 900), ('blue', 'weddingQuatrefoil', 420), ('brown', 'fountain', 640)]
