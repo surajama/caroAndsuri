@@ -1,28 +1,7 @@
 """Kulfi the cat, to sit in the venue drawings: a few smooth lines, posed as in Caroline's photograph of him on a shelf."""
-import re
 from math import cos, radians, sin
 
-
-def flowing(path):
-    """Points along an SVG path made of M, L and C."""
-    out = []
-    for letter, body in re.findall(r'([MLC])([^MLC]*)', path):
-        n = list(map(float, re.findall(r'-?[\d.]+', body)))
-        pts = list(zip(n[::2], n[1::2]))
-        if letter == 'C':
-            for k in range(0, len(pts), 3):
-                a, (b, c, d) = out[-1], pts[k:k + 3]
-                for i in range(1, 15):
-                    t = i / 14
-                    out.append(tuple((1 - t) ** 3 * a[j] + 3 * t * (1 - t) ** 2 * b[j] + 3 * t * t * (1 - t) * c[j] + t ** 3 * d[j] for j in (0, 1)))
-        else:
-            out += pts
-    return out
-
-
-def mirrored(path):
-    """The other half of a face: the same path reflected left to right."""
-    return re.sub(r'(-?[\d.]+) (-?[\d.]+)', lambda m: f'{58 - float(m[1]):g} {m[2]}', path)
+from pen import flowing, mirrored
 
 
 TAIL = ('M84 -22 C100 -30 121 -28 130 -13 C139 3 137 24 126 38 C119 46 109 50 97 50 C102 46 104.5 43 105.5 39 C101.5 40 98 39.5 94.5 37.5 '
@@ -55,8 +34,8 @@ def kulfi(art, left, ledge, size=1.0):
     art.stroke('fine', put('M28 0 C24.5 -2 24.5 -6 27.5 -9 C29 -13 29.4 -16 29.4 -20'), put('M20 -37 C22 -32 26 -31 28.6 -25.5 C31 -31 35 -32 37.5 -37'))
     crown = flowing('M17 -83 C24 -86 34 -86 41 -83 ' + HALF)
     art.solid('mid', place(crown + [(58 - x, y) for x, y in crown[:14:-1]], TILT))
-    for path in (EYE, mirrored(EYE)) + MOUTH:
+    for path in (EYE, mirrored(EYE, 29)) + MOUTH:
         art.stroke('mid', put(path, TILT))
     for path in SIDE:
-        art.stroke('fine', put(path, TILT), put(mirrored(path), TILT))
+        art.stroke('fine', put(path, TILT), put(mirrored(path, 29), TILT))
     art.stroke('fine', put('M29 -82.6 L29 -75.4', TILT))

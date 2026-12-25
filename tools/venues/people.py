@@ -1,25 +1,26 @@
-"""Caroline and Suraj as small line drawings, to stand in the venue drawings.
+"""Caroline and Suraj as a few smooth lines, in the same style as Kulfi, to stand in the venue drawings.
 
-Each figure is drawn with its feet at (0, 0) and about 200 units tall, then scaled into place. The heads are separate
-from the clothes, so they can be dressed differently for each day.
+Each figure has its feet at (0, 0) and is about 200 units tall, then scaled into place. Caroline's gown is made up on
+purpose: it is not her real dress.
 """
-import random
-from math import cos, pi, sin
+from math import atan2, cos, hypot, pi, radians, sin
 
-from pen import box, bow, curve, leaf, ring
+from pen import flowing, mirrored, ring
 
 
 class Placed:
     """Draws in a figure's own measurements: feet at (x, y), `size` of the drawing's units to one of the figure's."""
-    def __init__(self, art, x, y, size):
-        self.art, self.x, self.y, self.size = art, x, y, size
+    def __init__(self, art, x, y, size, tilt=0):
+        self.art, self.x, self.y, self.size, self.tilt = art, x, y, size, radians(tilt)
 
-    def head(self, chin, reach, bigger):
-        """A place for a head centred on (0, 0), enlarged but keeping its chin at the same height."""
-        return Placed(self.art, self.x, self.y + (chin - reach * bigger) * self.size, self.size * bigger)
+    def head(self, y, size, tilt):
+        """A place for a head centred on (0, 0), at height y on the figure."""
+        return Placed(self.art, self.x, self.y + y * self.size, self.size * size, tilt)
 
     def to(self, pts):
-        return [(self.x + a * self.size, self.y + b * self.size) for a, b in pts]
+        c, s = cos(self.tilt), sin(self.tilt)
+        pts = flowing(pts) if isinstance(pts, str) else pts
+        return [(self.x + (a * c - b * s) * self.size, self.y + (a * s + b * c) * self.size) for a, b in pts]
 
     def solid(self, weight, *shapes):
         self.art.solid(weight, *[self.to(s) for s in shapes])
@@ -27,139 +28,69 @@ class Placed:
     def stroke(self, weight, *lines):
         self.art.stroke(weight, *[self.to(s) for s in lines])
 
-    def dot(self, *spots):
-        self.art.dot(*[(*self.to([(a, b)])[0], round(r * self.size, 2)) for a, b, r in spots])
-
-
-def mirror(pts):
-    return pts + [(-x, y) for x, y in pts[::-1]]
-
-
-def suraj_head(p, y):
-    """Short dark curls, round glasses and a full beard. y: the middle of the face."""
-    def at(*pts):
-        return [(a, y + b) for a, b in pts]
-    rnd = random.Random(4)
-    p.solid('figure', at((-5.5, 10), (5.5, 10), (6.5, 24), (-6.5, 24)))
-    for s in (-1, 1):
-        p.solid('figure', curve(at((s * 11, -4), (s * 14.4, -5), (s * 14.2, 1), (s * 11.5, 4)), steps=4))
-    p.solid('figure', curve(at((-12, -8), (-12.2, 2), (-10.6, 11), (-5.5, 17.5), (0, 19), (5.5, 17.5), (10.6, 11), (12.2, 2), (12, -8), (8, -16), (-8, -16)), close=True, steps=5)[:-1])
-    # beard: from the sideburns, round under the cheeks and over the lip
-    p.stroke('figure', curve(at((-12, -3), (-10.2, 3), (-7.4, 6.6), (-3.6, 5.4), (0, 6.2), (3.6, 5.4), (7.4, 6.6), (10.2, 3), (12, -3)), steps=5))
-    p.stroke('figure', curve(at((-4, 9.2), (0, 11.4), (4, 9.2)), steps=4))
-    for a, b in ((-11, 1.5), (-10, 5.6), (-9, 9.4), (-7.4, 12.8), (-7, 9), (-5, 12), (-4.6, 15.6), (-2.2, 13.8), (-1.6, 17), (0, 14.4),
-                 (1.6, 17), (2.2, 13.8), (4.6, 15.6), (5, 12), (7, 9), (7.4, 12.8), (9, 9.4), (10, 5.6), (11, 1.5), (-2.4, 7.4), (2.4, 7.4), (-5, 7.6), (5, 7.6)):
-        p.stroke('hair', bow((a * .95, y + b - 1.2), (a * 1.08, y + b - .2), (a * .98, y + b + 1.2), steps=3))
-    # glasses, eyes, brows and nose
-    for s in (-1, 1):
-        p.stroke('figure', at(*ring(s * 5.4, -2.6, 4.5, 4.4, steps=18)))
-        p.stroke('hair', at((s * 9.9, -3.4), (s * 12, -4)), curve(at((s * 2.4, -8.6), (s * 5.4, -9.6), (s * 8.8, -8.2)), steps=4))
-        p.dot((s * 5.2, y - 2.5, 1.05))
-    p.stroke('hair', bow((-1, y - 3.2), (0, y - 4.2), (1, y - 3.2)), curve(at((.6, -1), (1.9, 2.6), (-.4, 3.4)), steps=4))
-    # curls: a bumpy cap, then loose rings inside it
-    outer = [(13 * cos(a) * 1.06, y - 9 + 15.5 * sin(a)) for a in (-pi * 1.1 + pi * 1.2 * k / 11 for k in range(12))]
-    bumps = []
-    for a, b in zip(outer, outer[1:]):
-        mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
-        bumps += bow(a, (mx + mx * .32, my + (my - (y - 9)) * .3), b, steps=5)[:-1]
-    bumps.append(outer[-1])
-    p.solid('figure', bumps + curve(at((11.6, -8), (9, -12.8), (4.6, -14.2), (.6, -13), (-3.8, -14.6), (-8.4, -13.2), (-11.6, -8)), steps=4))
-    for a, b in ((-9, -16.5), (-4.4, -18.6), (.4, -16.6), (5, -18.8), (9.2, -16.2), (-6, -22), (0, -22.2), (6, -21.8)):
-        turn = rnd.uniform(0, 2 * pi)
-        p.stroke('hair', [(a + r * cos(turn + r * 2.5), y + b + r * sin(turn + r * 2.5)) for r in (.5 + 1.7 * k / 9 for k in range(10))])
+    def both(self, weight, *paths):
+        """Each path, and its reflection."""
+        self.stroke(weight, *paths, *[mirrored(p) for p in paths])
 
 
 def suraj(art, x, y, size):
-    """In black tie, with one hand in his pocket and a glass raised."""
+    """Black tie, one hand in his pocket and a glass raised towards the middle of the drawing."""
     p = Placed(art, x, y, size)
-    for s in (-1, 1):
-        p.solid('figure', curve([(s * 2.5, -6), (s * 2, 0), (s * 12, 0), (s * 18, -1), (s * 14, -7)], steps=4))
-    p.solid('figure', [(-17, -100), (17, -100), (17.5, -60), (14.5, -5), (3, -5), (1, -84), (-1, -84), (-3, -5), (-14.5, -5), (-17.5, -60)])
-    p.stroke('hair', [(9.5, -86), (8.8, -6)], [(-9.5, -86), (-8.8, -6)])
-    # the jacket
-    side = [(8, -157), (20, -152), (25.5, -146), (23, -128), (18, -114), (20, -98), (21.5, -87)]
-    p.solid('figure', curve(side, steps=4) + [(3, -85), (0, -104), (-3, -85)] + [(-a, b) for a, b in curve(side, steps=4)[::-1]])
-    p.solid('figure', [(-6.5, -159), (0, -114), (6.5, -159)])
-    for s in (-1, 1):
-        p.solid('figure', curve([(s * 6.4, -160), (s * 13, -148), (s * 11.6, -134), (s * 1, -113)], steps=5) + [(s * 5, -146)])
-    p.stroke('figure', [(0, -113), (0, -104)])
-    p.dot((0, -108, 1.2), (0, -139, .9), (0, -130, .9))
-    p.stroke('hair', [(11.5, -99), (18.5, -100)], [(-11.5, -99), (-18.5, -100)])
-    p.solid('hair', [(13.6, -137), (15, -141.5), (17, -138.6), (19, -141), (20, -136.4)])
-    # one arm to the pocket, the other holding up the glass
-    p.solid('figure', curve([(-21, -151), (-27, -145), (-32, -130), (-35.5, -117), (-30, -106), (-19.5, -97), (-15.5, -102), (-24, -114), (-24.5, -119), (-21, -135)], steps=4))
-    p.stroke('hair', [(-22.6, -99.4), (-18.6, -104.6)])
-    p.stroke('figure', [(39.5, -147), (39.5, -157)])
-    p.solid('figure', curve([(34.4, -174), (33.8, -166), (36, -159.5), (39.5, -157.5), (43, -159.5), (45.2, -166), (44.6, -174)], steps=4))
-    p.stroke('hair', [(34, -167.5), (45, -167.5)])
-    p.solid('figure', curve([(21, -151), (27, -146), (31, -132), (32, -126), (35, -132), (36.5, -139), (42, -137), (41, -124), (37, -113), (30, -110), (24.5, -117), (21, -134)], steps=4))
-    p.stroke('hair', [(35.6, -136), (42.4, -134)])
-    p.solid('figure', curve([(36.4, -138.6), (35.8, -144), (37.4, -148.5), (41.4, -149), (43.4, -145), (42, -137.6)], steps=4))
-    p.stroke('hair', [(39, -145.6), (43, -145.4)], [(39, -142.6), (42.8, -142.2)])
-    suraj_head(p.head(-160, 19, 1.22), 0)
-    for s in (-1, 1):
-        p.solid('figure', [(s * 1, -153.5), (s * 8.4, -157.5), (s * 8.4, -149.5)])
-    p.solid('figure', box(-1.6, -155.5, 1.6, -151.5))
+    shoe = 'M-13 -6 C-18 -4 -18.5 0 -14.5 0 L-3 0 L-2.4 -6'
+    p.solid('mid', shoe, mirrored(shoe))
+    p.solid('mid', 'M-15 -98 C-15.6 -62 -14.4 -30 -13.6 -5 L-2.2 -5 C-1.8 -34 -.8 -58 0 -76 C.8 -58 1.8 -34 2.2 -5 L13.6 -5 C14.4 -30 15.6 -62 15 -98')
+    # the raised arm, then the jacket over it
+    p.solid('fine', 'M28.6 -172 C28.4 -164 30 -159.4 33.6 -159.2 C37.2 -159.4 38.8 -164 38.6 -172')
+    p.stroke('fine', 'M33.6 -159 L33.4 -147', 'M29 -167.6 C32 -166.4 35.4 -166.4 38.4 -167.6')
+    p.solid('mid', 'M17 -152 C24 -149 26.6 -139 28 -127.6 C28.6 -133 28.8 -139 29.6 -145 C29.6 -150.6 36.8 -150.8 37 -145 C37 -132 35.4 -117 31 -113.4 C24.6 -110 20 -121 16 -132')
+    p.stroke('fine', 'M29.4 -141.4 C31.8 -140.4 34.4 -140.4 36.8 -141.2')
+    p.solid('mid', 'M-7 -160 C-12 -156 -20 -155.4 -22.4 -149 C-20.6 -130 -17.4 -114 -18 -87 C-11 -83.4 -4.4 -84.4 .6 -89 C5 -84.4 11 -83.4 18 -87 '
+           'C17.4 -114 20.6 -130 22.4 -149 C20 -155.4 12 -156 7 -160')
+    p.solid('mid', 'M-20.4 -152.6 C-27 -147 -29.6 -131 -31.4 -119 C-32 -110.6 -26 -103 -18 -97.4 L-13.6 -102 C-18 -107 -20.6 -112.6 -20.6 -118 C-20 -125 -19 -131 -17.8 -137')
+    p.stroke('fine', 'M-6 -157 C-6.4 -140 -4 -126 .6 -114 C5 -126 6.4 -140 6 -157', 'M.6 -114 C1.2 -106 1.2 -96 .6 -89')
+    p.both('fine', 'M-8.4 -157.6 C-13 -148 -12.4 -143 -9.4 -139.6 C-7.4 -131 -4 -121 .4 -114')
+    tie = 'M0 -151.6 C-3 -155.4 -7 -156 -7.6 -154.4 C-8 -152.6 -8 -150.6 -7.6 -148.8 C-7 -147.2 -3 -147.8 0 -151.6'
+    p.solid('fine', tie, mirrored(tie))
 
-
-def caroline_head(p):
-    """Long fair waves gathered into a loose braid over one shoulder. (0, 0) is the middle of the face."""
-    p.solid('figure', curve([(-12, -6), (-15.4, 6), (-13, 15), (0, 19), (13, 17), (16.4, 6), (13, -6)], steps=5))
-    p.solid('figure', [(-4.2, 10), (4.2, 10), (4.6, 20), (-4.6, 20)])
-    p.solid('figure', curve([(-10.4, -7), (-10.6, 0), (-8.8, 7.6), (-4.6, 13.6), (0, 15.4), (4.6, 13.6), (8.8, 7.6), (10.6, 0), (10.4, -7), (6, -14), (-6, -14)], close=True, steps=7)[:-1])
-    for s in (-1, 1):
-        p.stroke('figure', bow((s * 2.7, .2), (s * 5, -3.6), (s * 8.3, -.6)))
-        p.dot((s * 5.3, .1, 1.15))
-        p.stroke('hair', bow((s * 2.8, -5), (s * 5.6, -7.2), (s * 8.6, -4.8)))
-    p.stroke('hair', bow((-1.1, 4.4), (.2, 5.4), (1.3, 4.4)))
-    p.stroke('figure', bow((-4.4, 7.8), (0, 11.8), (4.4, 7.8), steps=8))
-    # hair swept from the parting to either side, one loose wave falling in front
-    p.solid('figure', curve([(-1, -14), (-6, -11), (-9.2, -5), (-10.4, 2), (-10.2, 9), (-12.6, 16), (-10.8, 24), (-13.4, 33), (-17, 25), (-15.6, 16), (-17.4, 7), (-16.4, -4), (-13.6, -13), (-8, -19), (-1, -20)], close=True, steps=6)[:-1])
-    p.solid('figure', curve([(-1, -14), (4.6, -11.6), (8.8, -5.6), (10.6, 2), (10.8, 9), (14, 13), (17, 8), (17.2, -2), (14.6, -12), (8.4, -18.8), (-1, -20)], close=True, steps=6)[:-1])
-    p.stroke('hair', curve([(-2.4, -17.4), (-9.4, -12.4), (-12.8, -4), (-13.6, 6), (-13.2, 15), (-14, 24), (-13.8, 30)], steps=6), curve([(-1.8, -15.6), (-7.6, -10.6), (-11, -2)], steps=6),
-             curve([(.4, -17.6), (8.2, -13.6), (12.8, -5), (13.8, 6)], steps=6), curve([(1.2, -15.4), (7.4, -10.6), (11.4, -2)], steps=6))
-
-
-def braid(p, x, y):
-    """Falls forward over the shoulder from (x, y)."""
-    path = curve([(x, y), (x + 2.4, y + 14), (x + 1.4, y + 28), (x - .6, y + 44)], steps=3)
-    for k, (a, b) in enumerate(path[:-1]):
-        s, w = 1 if k % 2 else -1, 5.6 - 1.7 * k / len(path)
-        # each plait crosses over the one before
-        p.solid('figure', curve([(a - s * w * .9, b - 3), (a + s * w * .5, b - 4.6), (a + s * w * 1.15, b - .6), (a + s * w * .4, b + 3.4), (a - s * w * .6, b + 3.4)], close=True, steps=5)[:-1])
-    a, b = path[-1]
-    p.solid('figure', curve([(a - 2.6, b - 1), (a - 4.6, b + 7), (a - 2, b + 13), (a - 2.4, b + 19), (a + 2.6, b + 13), (a + 4, b + 6), (a + 2.6, b - 1)], steps=5))
-    p.stroke('hair', curve([(a - .4, b), (a - 1.2, b + 7), (a + .4, b + 14)], steps=5))
-    p.solid('hair', box(a - 3, b - 2.4, a + 3, b + .4))
-
-
-def jhumka(p, x, y):
-    p.solid('hair', ring(x, y, 1.3, steps=10)[:-1])
-    p.solid('figure', ring(x, y + 5, 2.7, 3, start=-pi, end=0, steps=8))
-    p.dot(*[(x + d, y + 6.3, .55) for d in (-2, 0, 2)])
+    h = p.head(-176, .92, 5)
+    ear = 'M-11 -4 C-15 -5 -15 2.4 -11 3'
+    h.solid('fine', ear, mirrored(ear))
+    h.solid('mid', 'M-11 -15 L-11.6 -7 C-12.2 2 -12 9 -9.6 14 C-7 19 -3.6 21 0 21 C3.6 21 7 19 9.6 14 C12 9 12.2 2 11.6 -7 L11 -15')
+    h.both('fine', 'M-11.8 1.4 C-9.8 6.4 -7.6 8.6 -5.4 7.6 C-3.6 6.6 -1.8 5.2 0 6')              # beard
+    h.stroke('fine', 'M-3.6 10.6 C-1.6 12.8 1.6 12.8 3.6 10.6', 'M-1.2 2.6 C-.4 3.4 .6 3.4 1.4 2.6')
+    h.both('fine', 'M-8 -1.8 C-6.8 .8 -3.6 .8 -2.4 -1.2', 'M-8.4 -6.6 C-6.8 -8.2 -4 -8.2 -2.4 -7')
+    spots = [(-12.4, -7.4), (-14.2, -14.6), (-10.4, -21.4), (-3.6, -25), (4, -25), (10.6, -21.2), (14.2, -14.4), (12.4, -7.4)]
+    curls = []                                                                                     # a cloud of curls
+    for (ax, ay), (bx, by) in zip(spots, spots[1:]):
+        mx, my, half = (ax + bx) / 2, (ay + by) / 2, hypot(bx - ax, by - ay) / 2
+        way = atan2(ay - my, ax - mx)
+        curls += [(mx + half * cos(way + pi * k / 12), my + half * sin(way + pi * k / 12)) for k in range(13)]
+    h.solid('mid', curls + flowing('M11.6 -7 C10.6 -8.6 10.4 -11 9 -12.6 C6 -15 3.4 -13.6 1 -12.6 C-2 -14.8 -5.4 -14.8 -7.6 -12.6 C-10 -11.6 -10.6 -9 -11.6 -7'))
+    h.stroke('fine', 'M-8.4 -17.4 C-7 -20.6 -3 -20 -3.4 -17', 'M2 -21 C5 -22.6 7.6 -19.6 5.4 -17.6')
 
 
 def caroline(art, x, y, size):
-    """In a plain long gown, holding a bouquet."""
+    """A long gown with a small train, a bouquet, and her hair in waves over one shoulder."""
     p = Placed(art, x, y, size)
-    rnd = random.Random(12)
-    p.solid('figure', curve([(-11.5, -112), (-15, -92), (-20, -60), (-25, -28), (-31, -3)], steps=4) + curve([(-31, -3), (-16, 0), (0, 1), (16, 0), (31, -3)], steps=4)[1:]
-            + curve([(31, -3), (25, -28), (20, -60), (15, -92), (11.5, -112)], steps=4)[1:])
-    p.stroke('hair', *[curve([(a, -96), (a * 1.7, -56), (a * 2.7, -4)], steps=5) for a in (-8, -4.4, 4.4, 8)], [(0, -88), (0, -2)])
-    p.solid('figure', curve(mirror([(4.6, -152), (12, -148.6), (18.6, -146), (20, -138), (14.6, -130)]), close=True, steps=4)[:-1])     # shoulders
-    p.solid('figure', curve([(-13, -147.4), (-14.4, -136), (-13.4, -126), (-11.5, -112)], steps=4) + curve([(11.5, -112), (13.4, -126), (14.4, -136), (13, -147.4)], steps=4)
-            + curve([(13, -147.4), (7, -141.4), (0, -139.4), (-7, -141.4), (-13, -147.4)], steps=4)[1:-1])
-    p.stroke('figure', curve([(-11.6, -113), (0, -111.4), (11.6, -113)], steps=4))
-    for s in (-1, 1):                               # arms meeting at the bouquet
-        p.solid('figure', curve([(s * 14.6, -147), (s * 20, -145), (s * 23, -134), (s * 25.4, -121), (s * 23, -111), (s * 9, -102), (s * 6, -107), (s * 17, -117), (s * 17.6, -123), (s * 15.4, -134)], steps=4))
-    p.solid('figure', [(-3, -106), (3, -106), (4.6, -86), (0, -89), (-4.6, -86)])
-    for k in range(13):
-        a = pi * 2 * k / 13
-        p.solid('figure', leaf(9 * cos(a), -112 + 7.6 * sin(a), a + rnd.uniform(-.2, .2), 9, 2))
-    for a, b, r in ((-7.4, -115, 5), (7.4, -115, 5), (0, -119, 5), (-4, -107.6, 5), (4.4, -107.6, 5), (0, -113, 5.4)):
-        p.solid('figure', [(a + r * (1 + .08 * (k % 2)) * cos(k * pi / 6), b + r * (1 + .08 * (k % 2)) * sin(k * pi / 6)) for k in range(12)])
-        p.stroke('hair', [(a + r * .75 * t * cos(1 + 9 * t), b + r * .75 * t * sin(1 + 9 * t)) for t in (k / 13 for k in range(1, 14))])
-    face = p.head(-154.5, 15.4, 1.25)
-    caroline_head(face)
-    braid(p, 18.4, -150)
-    jhumka(face, 11.4, 6.4)
+    p.solid('mid', 'M-4 -162 C-3.6 -154 -4 -150 -8 -148 C-13 -146.4 -16 -145 -16 -138 L-8 -112 L8 -112 L16 -138 C16 -145 13 -146.4 8 -148 C4 -150 3.6 -154 4 -162')
+    p.solid('mid', 'M-11 -143 C-9.6 -135 -4 -131.6 0 -134.6 C4 -131.6 9.6 -135 11 -143 C13.4 -130 9.6 -120 8.6 -111 C12 -82 19 -40 37 -5 C24 2 -12 2 -25 -3 '
+           'C-18 -40 -12 -82 -8.6 -111 C-9.6 -120 -13.4 -130 -11 -143')
+    p.stroke('fine', 'M-8.6 -111 C-4 -108.6 4 -108.6 8.6 -111', 'M-3.6 -96 C-5.6 -64 -9 -32 -13 -9', 'M2 -92 C3 -60 4 -34 7 -10', 'M6 -88 C9.6 -58 15 -32 23 -12')
+    arm = 'M-13.6 -145.6 C-19.6 -142 -21 -127 -20.4 -117 C-19.6 -108 -11 -103.6 -3 -102 L-2 -107.4 C-8 -109 -13.6 -112.4 -14 -118.6 C-14 -126 -13 -132 -11.6 -138'
+    p.solid('mid', arm, mirrored(arm))
+    # the bouquet: three roses among a few leaves
+    p.stroke('fine', 'M-1.4 -98 C-2 -92 -3.4 -88 -5 -84', 'M1.4 -98 C1.6 -92 2.6 -88 4.4 -85')
+    for leaf in ('M-7 -104 C-13 -105 -16 -102 -17 -98 C-12 -97 -8 -98 -6 -101', 'M-8 -109 C-13 -110.4 -15.6 -113.6 -15.4 -118 C-10.6 -117.4 -6.6 -114.4 -5 -110'):
+        p.solid('fine', leaf, mirrored(leaf))
+    for a, b, r in ((-6, -106, 5.6), (6, -106, 5.6), (0, -100.6, 6)):
+        p.solid('fine', ring(a, b, r, steps=24)[:-1])
+        p.stroke('fine', [(a + r * .62 * (1 - t) * cos(1 + 8 * t), b + r * .62 * (1 - t) * sin(1 + 8 * t)) for t in (k / 24 for k in range(22))])
+
+    h = p.head(-172, .96, -5)
+    h.solid('mid', 'M-11.4 4 C-16 -10 -11 -23.4 1 -23.8 C13.6 -23.8 18 -12 15.4 -1 C13.8 7 21 10 22 18 C22.8 25 18.4 29 22.6 36.4 C27 44 22 49 23 56 '
+           'C23.4 63 19 68 12.6 70 C14.6 63 9.6 60 8.8 53 C8 46 12.6 42 9.6 35 C7 29 9 23 6 18 L-8 11 C-10.6 9 -11 7 -11.4 4')
+    h.stroke('fine', 'M12.8 5 C12 13 17.6 16 16.8 23 C16.2 29 14 32 16.8 39 C19.4 46 15.4 51 16.4 59', 'M-3 -18 C4 -21.4 11.4 -16.6 12.4 -7')
+    h.solid('mid', 'M-3 -18 C-8 -14.6 -10.4 -8 -10.4 -1 C-10.4 6 -7.6 12.6 -3.6 16 C-1.4 17.6 1.4 17.6 3.6 16 C7.6 12.6 10.4 6 10.4 -1 C10.4 -8 5 -15.6 -3 -18')
+    h.both('fine', 'M-7.8 .4 C-6.6 3 -3.4 3 -2.2 1')
+    h.stroke('fine', 'M-3 9.6 C-1.4 11.6 1.4 11.6 3 9.6', 'M-11.6 3 C-13.4 8 -11.6 12 -13 17')
+    h.stroke('fine', 'M10.6 5 L10.8 7.4', ring(10.9, 9.2, 1.8, steps=14))

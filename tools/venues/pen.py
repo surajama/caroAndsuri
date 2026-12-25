@@ -3,6 +3,7 @@
 Things are drawn from back to front. A solid shape hides every line already drawn behind it, and the hidden parts
 are really cut away, so a finished drawing is nothing but lines and works on any background.
 """
+import re
 from math import cos, hypot, pi, sin
 from pathlib import Path
 
@@ -20,6 +21,28 @@ def curve(pts, close=False, steps=8):
             out.append(tuple(.5 * (2 * b[i] + (c[i] - a[i]) * t + (2 * a[i] - 5 * b[i] + 4 * c[i] - d[i]) * t * t
                                    + (3 * b[i] - a[i] - 3 * c[i] + d[i]) * t ** 3) for i in (0, 1)))
     return out
+
+
+def flowing(path):
+    """Points along an SVG path made of M, L and C."""
+    out = []
+    for letter, body in re.findall(r'([MLC])([^MLC]*)', path):
+        n = list(map(float, re.findall(r'-?[\d.]+', body)))
+        pts = list(zip(n[::2], n[1::2]))
+        if letter == 'C':
+            for k in range(0, len(pts), 3):
+                a, (b, c, d) = out[-1], pts[k:k + 3]
+                for i in range(1, 15):
+                    t = i / 14
+                    out.append(tuple((1 - t) ** 3 * a[j] + 3 * t * (1 - t) ** 2 * b[j] + 3 * t * t * (1 - t) * c[j] + t ** 3 * d[j] for j in (0, 1)))
+        else:
+            out += pts
+    return out
+
+
+def mirrored(path, middle=0):
+    """The same path reflected left to right."""
+    return re.sub(r'(-?[\d.]+) (-?[\d.]+)', lambda m: f'{2 * middle - float(m[1]):g} {m[2]}', path)
 
 
 def ring(x, y, rx, ry=None, start=0.0, end=2 * pi, steps=40):

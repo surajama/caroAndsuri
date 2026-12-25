@@ -122,7 +122,7 @@ for k, x in enumerate(BAYS):
         statue(x, 681, .52)
     else:                                       # Suraj and Caroline stand where the other two statues would be
         art.solid('fine', box(x - 17, 675, x + 17, 681))
-        suraj(art, x, 675, .49) if k == 0 else caroline(art, x, 675, .53)
+        suraj(art, x, 675, .52) if k == 0 else caroline(art, x, 675, .53)
 
 
 def arcade(spring, top):
