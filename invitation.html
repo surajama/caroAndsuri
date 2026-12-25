@@ -58,14 +58,16 @@
       transform-origin: left center;
       backface-visibility: hidden;
       filter: drop-shadow(0 2px 2.5px rgba(40, 20, 10, 0.35)) drop-shadow(0 10px 22px rgba(20, 10, 5, 0.25));
-      transition: transform 1.05s cubic-bezier(0.45, 0.05, 0.25, 1), opacity 0.45s linear;
+      /* turning back: the page starts edge-on, so it fades in once it has swung into view */
+      transition: transform 1.5s cubic-bezier(0.4, 0, 0.35, 1), opacity 0.9s ease-in-out 0.3s;
     }
 
     .sheet.turned {
-      transform: rotateY(-180deg);
+      /* fades away while it turns, and is fully gone by the time it is edge-on (90 degrees) */
+      transform: rotateY(-110deg);
       opacity: 0;
       pointer-events: none;
-      transition-delay: 0s, 0.4s;
+      transition-delay: 0s, 0.08s;
     }
 
     .paper {
