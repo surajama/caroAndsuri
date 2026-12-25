@@ -33,15 +33,46 @@
       user-select: none;
     }
 
-    /* The stained-glass wall from the landing page, softly out of focus behind the invitation */
-    body::before {
+    /* The stained-glass wall from the landing page, softly out of focus behind the invitation. It is hung exactly
+       as on the landing page (the numbers are GLASS_WALL and --logo-size in tools/landing), so the two line up. */
+    body::before, .scene-wall {
+      --logo-size: min(88vw, 82dvh);
+      --bg-w: calc(var(--logo-size) * 2.062);
+      --bg-h: calc(var(--bg-w) * 1160 / 1136);
+      --edge: 0px;
       content: '';
       position: fixed;
-      inset: -40px;
-      background: url('glass-wall.jpg') center / cover;
-      filter: blur(14px) brightness(0.5) saturate(0.9);
+      inset: calc(-1 * var(--edge));
+      background: #8a5d3b url('glass-wall.jpg') repeat;
+      background-size: var(--bg-w) var(--bg-h);
+      background-position: calc(50vw + var(--edge) - var(--bg-w) * 0.4946) calc(50dvh + var(--edge) - var(--bg-h) * 0.5033);
       z-index: -1;
     }
+
+    body::before {
+      --edge: 40px;
+      filter: blur(14px) brightness(0.5) saturate(0.9);
+    }
+
+    /* The opening: a copy of the landing page's last moment lies over the invitation, then gives way to it */
+    .scene { display: none; }
+    .opening body { background: #8a5d3b; }  /* Safari tints its toolbars to match: start with the landing page's brown */
+    .opening .scene { display: block; position: fixed; inset: 0; z-index: 30; }
+    .opening .scene-wall { z-index: -1; will-change: opacity; }
+    .opening .scene-wall, .opening .scene-flower { pointer-events: none; }
+    .scene-flower {
+      --logo-size: min(88vw, 82dvh);
+      position: fixed;
+      z-index: 31;
+      width: var(--logo-size);
+      height: var(--logo-size);
+      left: calc(50vw - var(--logo-size) / 2);
+      top: calc(50dvh - var(--logo-size) / 2);
+      will-change: transform, opacity;
+    }
+    .scene-flower svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    .opening .book, .opening .nav, .opening .back { opacity: 0; }
+    .opening .book { will-change: transform, opacity; }
 
     .book {
       position: relative;
@@ -231,8 +262,30 @@
       .bloom, .bloom-lines, .rsvp, .last.open .bloom, .last.open .bloom-lines, .last.open .rsvp { transition: none; }
     }
   </style>
+  <script src="invite-art.js"></script>
+  <script>
+    // Arriving from the landing page's "TAP TO OPEN": play the opening. (Any other visit goes straight to the cover.)
+    const OPENING = location.hash === '#open';
+    if (OPENING) {
+      document.documentElement.classList.add('opening');
+      history.replaceState(null, '', location.pathname + location.search);  // so a refresh doesn't replay it
+    }
+  </script>
 </head>
 <body>
+  <div class="scene" id="scene"></div>
+  <div id="sceneWall"></div>
+  <div class="scene-flower" id="sceneFlower" aria-hidden="true"></div>
+  <script>
+    if (OPENING) {
+      sceneWall.className = 'scene-wall';
+      // the landing page's finished logo, line for line
+      sceneFlower.innerHTML = `<svg viewBox="-540 -540 1080 1080"><path d="${LOGO.outline}" fill="#e9b949"/>
+        <path d="${LOGO.outline}" fill="none" stroke="#fff" stroke-width="6.7" stroke-linejoin="round"/>${logoLines('#fff', 1.5)}</svg>`;
+    } else {
+      for (const part of [scene, sceneWall, sceneFlower]) part.remove();
+    }
+  </script>
   <div class="book" id="book" aria-live="polite"></div>
   <div class="nav">
     <div class="dots" id="dots"></div>
@@ -241,7 +294,6 @@
   <!-- ?intro makes the opening play even for visitors who have already been to the website -->
   <a class="back" href="index.html?intro" aria-label="Back to the opening page"><span aria-hidden="true">&#8249;</span><img src="logo.svg" alt="" width="44" height="44"></a>
 
-  <script src="invite-art.js"></script>
   <script>
     // ---- Build the book ----
     // Cards are square, except on narrow phone screens where they grow taller (up to 1.5x) to fill more
@@ -371,6 +423,69 @@
       if (Math.abs(dx) > 40) { e.preventDefault(); dx < 0 ? next() : prev(); }
     });
     build();
+
+    // ---- The opening ----
+    // The wall drifts out of focus while the golden flower draws back and settles exactly into the cover's
+    // flower-shaped window, the invitation appearing around it; then the gold fades to show the layers inside.
+    async function playOpening() {
+      const root = document.documentElement;
+      const finish = () => {
+        root.classList.remove('opening');
+        for (const part of [scene, sceneWall, sceneFlower]) part.remove();
+      };
+      try {
+        // Hold the first picture (it matches the landing page) until everything the cover needs is ready.
+        const pictures = ['glass-wall.jpg', 'mehendi-pattern.png', 'lily-border.png', 'ceiling.jpg'].map((src) => {
+          const img = new Image();
+          img.src = src;
+          return img.decode().catch(() => {});
+        });
+        await Promise.race([Promise.all([document.fonts.load('20px Zaslia', NAMES), ...pictures]), new Promise((r) => setTimeout(r, 1200))]);
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+        const from = sceneFlower.getBoundingClientRect(), card = book.getBoundingClientRect();
+        // the window's tip is 240 of the card's 1000 units from its centre; the logo's is 483 of its 1080
+        const scale = (card.width * 0.24) / (from.width * (483 / 1080));
+        const dx = card.left + card.width / 2 - (from.left + from.width / 2);
+        const dy = card.top + card.height / 2 - (from.top + from.height / 2);
+        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const glide = 'cubic-bezier(0.6, 0, 0.2, 1)', settled = `translate(${dx}px, ${dy}px) scale(${scale})`;
+        const play = (part, frames, delay, duration, easing = 'ease-in-out') =>
+          part.animate(frames, { delay: still ? 0 : delay, duration: still ? 600 : duration, easing, fill: 'both' });
+        const fadeIn = [{ opacity: 0 }, { opacity: 1 }], fadeOut = [{ opacity: 1 }, { opacity: 0 }];
+
+        const parts = [
+          play(sceneWall, fadeOut, 0, 1050),
+          play(document.body, [{ backgroundColor: '#8a5d3b' }, { backgroundColor: '#2a1d14' }], 0, 1050),
+          play(book, fadeIn, 700, 650),
+          play(sceneFlower, fadeOut, 1550, 800),
+          ...[document.querySelector('.nav'), document.querySelector('.back')].map((part) => play(part, fadeIn, 1750, 700)),
+        ];
+        if (!still) parts.push(
+          play(sceneFlower, [{ transform: 'none' }, { transform: settled }], 0, 1500, glide),
+          play(book, [{ transform: 'scale(1.1)' }, { transform: 'none' }], 0, 1500, glide),
+        );
+        // Phones need a moment to paint all this the first time. Do that while everything is still standing at the
+        // start, and only set off once frames are coming quickly, so the movement never skips its beginning.
+        parts.forEach((part) => part.pause());
+        const frame = () => new Promise((r) => requestAnimationFrame(r));
+        const started = performance.now();
+        for (let quick = 0, last = await frame(); quick < 3 && performance.now() - started < 700;) {
+          const now = await frame();
+          quick = now - last < 40 ? quick + 1 : 0;
+          last = now;
+        }
+        parts.forEach((part) => part.play());
+        scene.addEventListener('click', () => parts.forEach((part) => part.finish()));  // an impatient tap skips ahead
+        await Promise.all(parts.map((part) => part.finished));
+        finish();
+        parts.forEach((part) => part.cancel());  // hand back to the ordinary styles
+      } catch (e) {
+        finish();
+      }
+    }
+    if (OPENING) playOpening();
+
     // Re-draw for a new card shape when the screen is resized or turned.
     let resizeTimer;
     addEventListener('resize', () => {
