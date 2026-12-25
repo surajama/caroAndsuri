@@ -153,6 +153,11 @@ def facts(day, *wanted):
         f'<li>{art}<div><span class="unseen">{label}: </span>{words}</div></li>' for label, art, words in (every[w] for w in wanted)) + '</ul>'
 
 
+def drawing(day):
+    """The line drawing of the day's venue, made by tools/venues."""
+    return (ROOT / 'venues' / f'{day["drawing"]}.svg').read_text().strip() if day['drawing'] else ''
+
+
 # ---------- Home ----------
 def home():
     cards = ''
@@ -187,7 +192,7 @@ def schedule():
         rows += f'''
         <section class="day-row paper" style="{colours(events[0]['paper'], events[0]['ink'])}">
           <header><div><h2>{day['name']}</h2>{facts(day, 'date', 'time')}</div>
-            <div class="cut" data-mandala="{events[0]['card']}"></div></header>
+            {drawing(day)}</header>
           <div class="stops paper"><p class="theme">{day['theme']}</p>{listed}{facts(day, 'dress', 'where')}
             <a class="button" href="{day['slug']}.html"><span class="unseen">{day['name']}: </span>Details</a></div>
         </section>'''
@@ -204,7 +209,7 @@ def details(e):
 
 def day_pages():
     for day in DAYS:
-        drawing = (ROOT / 'venues' / f'{day["drawing"]}.svg').read_text().strip() if day['drawing'] else ''
+        art = drawing(day)
         others = ''.join(f'<a href="{d["slug"]}.html">{d["name"]}</a>' for d in DAYS if d is not day)
         sections = ''
         for key in day['events']:
@@ -217,9 +222,9 @@ def day_pages():
         <div class="details paper">{details(e)}</div>
       </div>
     </section>'''
-        page(day['slug'], day['name'], f'''    <header class="day-top paper{' has-drawing' if drawing else ''}"><div class="wrap">
+        page(day['slug'], day['name'], f'''    <header class="day-top paper{' has-drawing' if art else ''}"><div class="wrap">
       <h1>{day['name']}</h1><p class="theme">{day['theme']}</p>
-      {facts(day, 'date', 'time', 'dress', 'where')}{drawing}</div></header>{sections}
+      {facts(day, 'date', 'time', 'dress', 'where')}{art}</div></header>{sections}
     <nav class="other-days paper" aria-label="Other days">{others}</nav>''')
 
 

@@ -228,14 +228,18 @@ p { max-width: 62ch; text-wrap: pretty; }
 .rsvp-band { background-color: var(--brown); color: var(--cream); text-align: center; padding: clamp(56px, 8vw, 96px) var(--gutter); }
 
 /* ---------- Schedule overview ---------- */
-.day-row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 9fr); background-color: var(--paper); color: var(--ink); box-shadow: var(--shadow); }
+.day-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background-color: var(--paper); color: var(--ink); box-shadow: var(--shadow); }
 .day-row[style*='--paper: var(--cream)'] { border: 1px solid var(--olive); }
 .day-row[style*='--paper: var(--cream)'] .stops { border-left: 1px solid var(--olive); }
 .day-row + .day-row { margin-top: 32px; }
-.day-row header { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: 30px; }
+.day-row header { display: flex; flex-direction: column; justify-content: space-between; gap: 26px; padding: 30px 30px 14px; }
 .body .day-row h2 { margin: 0; color: var(--ink); }
 .day-row header .facts { margin-top: 18px; color: var(--read); }
-.day-row .cut { width: 150px; }
+.day-row .venue-art { width: calc(100% + 42px); max-width: none; margin: 0 -28px 0 -14px; color: var(--read); } /* centred between the card's edge and the cream panel */
+.day-row .venue-art .bold { stroke-width: 3; }
+.day-row .venue-art .mid { stroke-width: 2; }
+.day-row .venue-art .fine { stroke-width: 1.25; }
+.day-row .venue-art .logo { stroke-width: 14; }
 .day-row .stops { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; background-color: var(--cream); color: var(--brown); padding: 30px 34px; margin: 14px; }
 .stops h3 { margin-top: 0.35em; }
 .stops .theme { margin-bottom: 0.4em; }
@@ -363,8 +367,8 @@ form .button:hover { background: var(--cream); color: var(--brown); border-color
   .masthead .wrap { flex-direction: column; align-items: flex-start; gap: 22px; }
   .days { grid-template-columns: 1fr; }
   .day-row, .event .wrap, .chapter { grid-template-columns: minmax(0, 1fr); }
-  .day-row header { display: grid; grid-template-columns: 1fr auto; gap: 2px 20px; align-items: center; padding: 22px 22px 8px; }
-  .day-row .cut { width: 92px; }
+  .day-row header { padding: 22px 22px 0; }
+  .day-row .venue-art { width: calc(100% + 28px); margin-inline: -14px; }
   .day-row[style*='--paper: var(--cream)'] .stops { border-left: 0; border-top: 1px solid var(--olive); }
   .day-row .stops { padding: 24px 22px 26px; }
   .day-top .facts { flex-direction: column; }
