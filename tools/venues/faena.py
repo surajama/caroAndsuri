@@ -9,6 +9,7 @@ import random
 from math import atan2, cos, hypot, pi, sin, sqrt
 
 from pen import Drawing, bow, box, curve, leaf, ring
+from pets import kulfi
 
 rnd = random.Random(21)
 art = Drawing('faena', 'Line drawing of the entrance to Faena River Club', (0, 92, 1200, 652))
@@ -42,7 +43,7 @@ def fan(x, y, r, blades=13):
         art.stroke('fine', bow((x, y), (x + size * .6 * cos(a), y + size * .6 * sin(a) - 3), (x + size * cos(a), y + size * sin(a) + size * .1)))
 
 
-for spot in ((262, 270, 36), (232, 291, 27), (296, 291, 27), (926, 266, 38), (958, 291, 28), (893, 291, 29)):
+for spot in ((262, 270, 36), (232, 291, 27), (296, 291, 27), (926, 266, 38), (966, 291, 28)):
     fan(*spot)
 
 
@@ -198,6 +199,10 @@ for s, blooms in ((-1, 78), (1, 62)):
         x, y = on_arch(A0 + turn, R - BAND / 2)
         return 600 + s * (600 - x), y
     climb([(600 + s * 470, 492), (600 + s * 476, 430), (600 + s * 466, 380), (600 + s * 474, 336), at(.06), at(.13), at(.23)], blooms)
+
+
+# ---------- Kulfi the cat, keeping an eye on the mirror ball from the roof ----------
+kulfi(art, 768, TOP, .3)
 
 
 # ---------- the giraffe and its mirror ball ----------

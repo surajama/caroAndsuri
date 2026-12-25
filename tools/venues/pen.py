@@ -7,7 +7,7 @@ from math import cos, hypot, pi, sin
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-WEIGHTS = ('bold', 'mid', 'fine', 'figure', 'hair')
+WEIGHTS = ('bold', 'mid', 'fine', 'fur', 'figure', 'hair')
 
 
 def curve(pts, close=False, steps=8):
@@ -121,10 +121,11 @@ class Drawing:
                 if not any(inside(x, y, poly) for poly, _ in covers):
                     dots.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r}"/>')
                 continue
+            tiny = weight in ('fur', 'figure', 'hair')
             if weight:
                 for run in self._visible(pts, covers):
                     if sum(hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(run, run[1:])) > .8:
-                        paths[weight].append(self._path(_thin(run, self.tolerance)))
+                        paths[weight].append(self._path(_thin(run, min(.04, self.tolerance) if tiny else self.tolerance), 100 if tiny else self.grid))
             if extra:
                 covers.append((extra, _bounds(extra)))
         x, y, w, h = self.view
@@ -132,17 +133,18 @@ class Drawing:
         svg = (f'<svg xmlns="http://www.w3.org/2000/svg" class="venue-art" viewBox="{x} {y} {w} {h}" role="img" aria-label="{self.label}" '
                'fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">'
                f'{art}<g class="dots" fill="currentColor" stroke="none">{"".join(dots)}</g></svg>\n')
-        svg = svg.replace('class="bold"', 'class="bold" stroke-width="1.9"').replace('class="fine"', 'class="fine" stroke-width=".8"').replace('class="figure"', 'class="figure" stroke-width=".8"').replace('class="hair"', 'class="hair" stroke-width=".5"')
+        svg = svg.replace('class="bold"', 'class="bold" stroke-width="1.9"').replace('class="fine"', 'class="fine" stroke-width=".8"').replace('class="fur"', 'class="fur" stroke-width="1"').replace('class="figure"', 'class="figure" stroke-width=".8"').replace('class="hair"', 'class="hair" stroke-width=".5"')
         out = ROOT / 'venues' / f'{self.name}.svg'
         out.parent.mkdir(exist_ok=True)
         out.write_text(svg)
         print(out.relative_to(ROOT), len(svg) // 1024, 'KB')
 
-    def _path(self, pts):
-        q = [(round(x * self.grid), round(y * self.grid)) for x, y in pts]
+    @staticmethod
+    def _path(pts, grid):
+        q = [(round(x * grid), round(y * grid)) for x, y in pts]
 
         def f(v):
-            return f'{v / self.grid:g}'
+            return f'{v / grid:g}'
         d = f'M{f(q[0][0])} {f(q[0][1])}l'
         d += ' '.join(f'{f(b[0] - a[0])} {f(b[1] - a[1])}' for a, b in zip(q, q[1:]))
         return d.replace(' -', '-')

@@ -370,6 +370,7 @@ form .button:hover { background: var(--cream); color: var(--brown); border-color
   .venue-art .bold { stroke-width: 2.8; }
   .venue-art .mid { stroke-width: 1.9; }
   .venue-art .fine { stroke-width: 1.15; }
+  .venue-art .fur { stroke-width: 1.5; }
   .venue-art { width: calc(100% + 2 * var(--gutter) - 16px); max-width: none; margin-inline: calc(8px - var(--gutter)); }
   .event--wedding { padding-top: 124px; }
   .event--wedding .sprig:nth-of-type(1) { width: 84px; left: calc(50% - 42px); top: 22px; }
