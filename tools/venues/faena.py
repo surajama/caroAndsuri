@@ -6,13 +6,13 @@ Proportions are traced from Caroline's own photograph of the entrance. Not visib
 the posts the archway stands on.
 """
 import random
-from math import atan2, cos, hypot, pi, sin, sqrt
+from math import atan2, cos, pi, sin, sqrt
 
-from pen import Drawing, bow, box, curve, leaf, ring
+from pen import Drawing, bow, box, curve, foliage, leaf, ring
 from pets import kulfi
 
 rnd = random.Random(21)
-art = Drawing('faena', 'Line drawing of the entrance to Faena River Club', (0, 92, 1200, 652))
+art = Drawing('faena', 'Line drawing of the entrance to Faena River Club', (0, 92, 1200, 652), scraps=5)
 BASE, TOP = 640, 300
 CORNICE, FRIEZE, BEAM = TOP + 24, TOP + 80, TOP + 94     # undersides of the cornice, the crisscross band and the beam
 GROUND = 738
@@ -27,11 +27,10 @@ def on_floor(u, v):
     return 600 + u * (478 + 104 * d), F0 + (F1 - F0) * d
 
 
-ROWS, ZIGS = 7, 40
+ROWS, ZIGS = 7, 32
 for r in range(ROWS):
     v = .03 + r / ROWS * .94
-    for w in (v, v + .058):
-        art.stroke('fine', [on_floor(-1 + k / ZIGS, w + (0 if k % 2 else .062)) for k in range(2 * ZIGS + 1)])
+    art.stroke('fine', [on_floor(-1 + k / ZIGS, v + (0 if k % 2 else .062)) for k in range(2 * ZIGS + 1)])
 art.stroke('mid', [on_floor(-1, 0), on_floor(-1, 1), on_floor(1, 1), on_floor(1, 0)])
 
 
@@ -137,7 +136,7 @@ def arc(r, steps=90):
 art.solid(None, arc(R) + arc(R - BAND)[::-1])
 art.stroke('bold', arc(R), arc(R - BAND))
 art.stroke('fine', arc(R - 5), arc(R - BAND + 4))
-CELLS, outer, inner = 66, R - 5, R - BAND + 4
+CELLS, outer, inner = 48, R - 5, R - BAND + 4
 for k in range(CELLS):
     p, q = A0 + (A1 - A0) * k / CELLS, A0 + (A1 - A0) * (k + 1) / CELLS
     for a, b in ((p, q), (q, p)):
@@ -194,7 +193,7 @@ def climb(pts, blooms):
             art.solid('fine', leaf(x, y, rnd.uniform(0, 2 * pi), rnd.uniform(12, 17), 4.5))
 
 
-for s, blooms in ((-1, 78), (1, 62)):
+for s, blooms in ((-1, 44), (1, 36)):
     def at(turn):
         x, y = on_arch(A0 + turn, R - BAND / 2)
         return 600 + s * (600 - x), y
@@ -255,7 +254,7 @@ for f in (-.8, -.55, -.28, 0, .28, .55, .8):
 
 
 # ---------- plants in front ----------
-def frond(x, y, angle, length, droop, leaves=17):
+def frond(x, y, angle, length, droop, leaves=12):
     """A feathery palm frond arching out from (x, y)."""
     stem = [(x + cos(angle) * length * t, y + sin(angle) * length * t + droop * t * t) for t in (k / leaves for k in range(leaves + 1))]
     sides = {-1: [], 1: []}
@@ -282,18 +281,10 @@ for dx, a, size, wide, bend in ((-20, -2.75, 74, 11, -10), (26, -.36, 84, 12, 12
 
 # a weeping ficus in a round pot
 CX, CY2 = 1000, 540
-art.solid(None, curve([(CX - 40, 590), (CX - 46, 530), (CX - 34, 474), (CX, 452), (CX + 34, 474), (CX + 46, 530), (CX + 40, 590), (CX, 606)], close=True))
-for dx, top in ((-26, 500), (-10, 474), (10, 480), (28, 506)):
-    art.stroke('fine', curve([(CX, 622), (CX + dx * .3, 570), (CX + dx, top)]))
-spots = []
-for _ in range(9000):
-    a, r = rnd.uniform(0, 2 * pi), sqrt(rnd.random())
-    x, y = CX + 50 * r * cos(a), CY2 - 12 + 82 * r * sin(a)
-    if all(hypot(x - p, (y - q) * .72) > 9.4 for p, q in spots):
-        spots.append((x, y))
-for x, y in sorted(spots, key=lambda p: -p[1]):
-    a, size = pi / 2 - (x - CX) / 62 + rnd.uniform(-.35, .35), rnd.uniform(19, 24)
-    art.solid('fine', leaf(x, y, a, size, 6.5))
+for dx in (-3, 3):
+    art.stroke('mid', curve([(CX + dx, 622), (CX + dx * .6, 600), (CX + dx * 1.6, 570)]))
+crown = curve([(CX - 42, 588), (CX - 50, 530), (CX - 36, 474), (CX, 448), (CX + 36, 474), (CX + 50, 530), (CX + 42, 588), (CX + 18, 598), (CX, 592), (CX - 18, 598)], close=True)[:-1]
+art.solid('mid', foliage(crown, rnd, 8, 1.3))
 art.solid('mid', curve([(CX - 40, 628), (CX - 40, 660), (CX - 22, 708)]) + curve([(CX + 22, 708), (CX + 40, 660), (CX + 40, 628)]))
 art.solid('mid', box(CX - 44, 619, CX + 44, 628))
 

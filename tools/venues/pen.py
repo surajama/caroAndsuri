@@ -46,6 +46,23 @@ def leaf(x, y, angle, length, width, bend=0.0):
     return bow((x, y), side(1), tip) + bow(tip, side(-1), (x, y))[1:-1]
 
 
+def foliage(shape, rnd, step=6.5, depth=1.0):
+    """Clipped greenery as a simple outline: the shape with a softly leafy edge."""
+    around = shape + shape[:1]
+    steps = [hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(around, around[1:])]
+    count = 2 * round(sum(steps) / step / 2)
+    edge = []
+    for k in range(count):
+        want, i = sum(steps) * k / count, 0
+        while want > steps[i]:
+            want, i = want - steps[i], i + 1
+        (ax, ay), (bx, by) = around[i], around[i + 1]
+        t, d = want / steps[i], steps[i]
+        out = depth * (rnd.uniform(2.2, 4.2) if k % 2 else -.6)
+        edge.append((ax + (bx - ax) * t + (by - ay) / d * out, ay + (by - ay) * t - (bx - ax) / d * out))
+    return curve(edge, close=True, steps=3)[:-1]
+
+
 def inside(x, y, poly):
     odd = False
     for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1]):
@@ -54,12 +71,16 @@ def inside(x, y, poly):
     return odd
 
 
+def _length(pts):
+    return sum(hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(pts, pts[1:]))
+
+
 def _bounds(pts):
     xs, ys = [p[0] for p in pts], [p[1] for p in pts]
     return min(xs), min(ys), max(xs), max(ys)
 
 
-def _thin(pts, tol=.12):
+def thin(pts, tol=.12):
     """Drop points that make no visible difference."""
     if len(pts) < 3:
         return pts
@@ -67,14 +88,15 @@ def _thin(pts, tol=.12):
     size = hypot(x1 - x0, y1 - y0)
     far = [abs((x1 - x0) * (y0 - y) - (x0 - x) * (y1 - y0)) / size if size else hypot(x - x0, y - y0) for x, y in pts]
     k = max(range(len(pts)), key=far.__getitem__)
-    return [pts[0], pts[-1]] if far[k] < tol else _thin(pts[:k + 1], tol)[:-1] + _thin(pts[k:], tol)
+    return [pts[0], pts[-1]] if far[k] < tol else thin(pts[:k + 1], tol)[:-1] + thin(pts[k:], tol)
 
 
 class Drawing:
-    def __init__(self, name, label, view, tolerance=.12, grid=10):
-        """A smaller tolerance and a finer grid (steps per unit) keep tiny things, such as faces, smooth."""
+    def __init__(self, name, label, view, tolerance=.12, grid=10, scraps=.8):
+        """A smaller tolerance and a finer grid (steps per unit) keep tiny things, such as faces, smooth.
+        scraps: leftovers of a partly hidden line that are shorter than this are dropped."""
         self.name, self.label, self.view, self.items = name, label, view, []
-        self.tolerance, self.grid, self.inked = tolerance, grid, []
+        self.tolerance, self.grid, self.scraps, self.inked = tolerance, grid, scraps, []
 
     def stroke(self, weight, *lines):
         self.items += [(weight, list(pts), None) for pts in lines]
@@ -127,9 +149,10 @@ class Drawing:
                 continue
             tiny = weight in ('figure', 'hair')
             if weight:
+                whole = min(self.scraps, .8 * _length(pts))
                 for run in self._visible(pts, covers):
-                    if sum(hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(run, run[1:])) > .8:
-                        paths[weight].append(self._path(_thin(run, min(.04, self.tolerance) if tiny else self.tolerance), 100 if tiny else self.grid))
+                    if _length(run) > max(.8, whole):
+                        paths[weight].append(self._path(thin(run, min(.04, self.tolerance) if tiny else self.tolerance), 100 if tiny else self.grid))
             if extra:
                 covers.append((extra, _bounds(extra)))
         x, y, w, h = self.view

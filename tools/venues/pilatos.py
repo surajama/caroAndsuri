@@ -7,9 +7,9 @@ floor there, so its two outer arches are matched to the middle one, and details 
 The fountain and benches do stand in front of this side, but are drawn closer to it than they really are.
 """
 import random
-from math import atan2, cos, hypot, pi, sin, sqrt
+from math import cos, pi, sin
 
-from pen import Drawing, bow, box, curve, inside, leaf, ring
+from pen import Drawing, bow, box, curve, foliage, ring
 from people import Placed, caroline, suraj
 
 rnd = random.Random(8)
@@ -139,14 +139,6 @@ arcade(SPRING_LOW, 464)
 
 
 # ---------- columns ----------
-def vein(x, y0, y1, w):
-    """Marbling."""
-    for k in range(3):
-        y = y0 + (y1 - y0) * (k + .5) / 3 + rnd.uniform(-6, 6)
-        s = rnd.choice((-1, 1))
-        art.stroke('fine', curve([(x - s * w * .7, y - 9), (x - s * w * .1, y - 4), (x + s * w * .05, y + 3), (x + s * w * .7, y + 9)], steps=3))
-
-
 def fine_column(x):
     """Upstairs: slender, with a leafy capital."""
     art.solid('mid', box(x - 9, 372, x + 9, FLOOR))
@@ -154,7 +146,6 @@ def fine_column(x):
     art.solid('mid', box(x - 10.5, 368, x + 10.5, 372))
     art.solid('mid', box(x - 8, 362, x + 8, 368))
     art.solid('mid', [(x - 5.4, 249), (x + 5.4, 249), (x + 6.4, 362), (x - 6.4, 362)])
-    vein(x, 252, 360, 5.6)
     art.solid('mid', [(x - 6, 249), (x + 6, 249), (x + 10, 230), (x - 10, 230)])
     for s in (-1, 1):
         art.stroke('fine', curve([(x, 248), (x + s * 3, 239), (x + s * 7, 235), (x + s * 9, 238), (x + s * 7, 240)], steps=4))
@@ -168,7 +159,6 @@ def stout_column(x):
     art.solid('mid', box(x - 15.5, 647, x + 15.5, 652))
     art.solid('mid', box(x - 11, 640, x + 11, 647))
     art.solid('mid', [(x - 7.5, 548), (x + 7.5, 548), (x + 8.8, 640), (x - 8.8, 640)])
-    vein(x, 550, 638, 7.8)
     art.solid('mid', box(x - 9, 543, x + 9, 548))
     art.solid('mid', [(x - 9, 543), (x + 9, 543), (x + 12, 536), (x - 12, 536)])
     art.solid('mid', box(x - 13.5, SPRING_LOW, x + 13.5, 536))
@@ -286,38 +276,8 @@ art.stroke('bold', [(L - 14, GROUND), (R + 14, GROUND)])
 
 
 # ---------- the garden ----------
-def scatter(allowed, x0, y0, x1, y1, gap, tries=6000):
-    spots = []
-    for _ in range(tries):
-        x, y = rnd.uniform(x0, x1), rnd.uniform(y0, y1)
-        if allowed(x, y) and all(hypot(x - p, (y - q) * 1.1) > gap for p, q in spots):
-            spots.append((x, y))
-    return spots
-
-
-def clipped(shape, gap=8.2, size=9.5):
-    """Topiary: a leafy but crisp edge, filled with small leaves."""
-    around = shape + shape[:1]
-    steps = [hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(around, around[1:])]
-    count = round(sum(steps) / 6.5)
-    edge = []
-    for k in range(count):
-        want, i = sum(steps) * k / count, 0
-        while want > steps[i]:
-            want, i = want - steps[i], i + 1
-        (ax, ay), (bx, by) = around[i], around[i + 1]
-        t, d = want / steps[i], steps[i]
-        out = rnd.uniform(2.2, 4.2) if k % 2 else -.6
-        edge.append((ax + (bx - ax) * t + (by - ay) / d * out, ay + (by - ay) * t - (bx - ax) / d * out))
-    art.solid('mid', curve(edge, close=True, steps=3)[:-1])
-    xs, ys = [a for a, _ in shape], [b for _, b in shape]
-    cx, top, low = (min(xs) + max(xs)) / 2, min(ys), max(ys)
-
-    def well_in(x, y):
-        return all(inside(x + dx, y + dy, shape) for dx, dy in ((5, 0), (-5, 0), (0, 5), (0, -5)))
-    for x, y in scatter(well_in, min(xs), top, max(xs), low, gap):
-        a = atan2(y - (low + 10), (x - cx) * 1.2) + rnd.uniform(-.8, .8)
-        art.solid('fine', leaf(x - cos(a) * size / 2, y - sin(a) * size / 2, a, size, 2.7))
+def clipped(shape):
+    art.solid('mid', foliage(shape, rnd))
 
 
 def trunk(x, y0, y1, w):
@@ -334,21 +294,17 @@ def dome(x, top, low, half, foot):
 
 def ball(x, y, r, foot):
     trunk(x, y + r - 4, foot, 2.4)
-    clipped(ring(x, y, r, start=-pi, end=pi, steps=30)[:-1], 7.4, 8)
+    clipped(ring(x, y, r, start=-pi, end=pi, steps=30)[:-1])
 
 
 def cone(x, top, foot, half):
     side = [(x + half * min(1, (k / 14) ** .5 * 1.1), top + (foot - top) * k / 14) for k in range(15)]
-    clipped([(2 * x - a, b) for a, b in side[:0:-1]] + side, 7.2, 8)
+    clipped([(2 * x - a, b) for a, b in side[:0:-1]] + side)
 
 
 def hedge(x0, x1, top, foot):
-    """Clipped box: a crisp edge filled with small strokes."""
-    ridge = [(x0 + (x1 - x0) * k / 40, top + rnd.uniform(-1.4, 1.4)) for k in range(41)]
-    art.solid('mid', [(x0, foot)] + ridge + [(x1, foot)])
-    for x, y in scatter(lambda p, q: True, x0 + 4, top + 5, x1 - 4, foot - 4, 7.4):
-        a = rnd.uniform(0, pi)
-        art.stroke('fine', bow((x - 2.8 * cos(a), y - 2.8 * sin(a)), (x + 1.4 * sin(a), y - 1.4 * cos(a)), (x + 2.8 * cos(a), y + 2.8 * sin(a)), steps=2))
+    """Clipped box."""
+    art.solid('mid', [(x0, foot)] + [(x0 + (x1 - x0) * k / 40, top + rnd.uniform(-1.4, 1.4)) for k in range(41)] + [(x1, foot)])
 
 
 def rose(x, y, r):
@@ -357,15 +313,11 @@ def rose(x, y, r):
 
 
 def roses(x0, x1, top, foot, blooms):
-    def below(p, q):
-        return q > top + 7 * sin(p / 13) + 5 * cos(p / 7)
-    for p, q in sorted(scatter(below, x0, top - 8, x1, foot, 8.6), key=lambda c: c[1]):
-        a = -pi / 2 + rnd.uniform(-1.2, 1.2)
-        for turn in (-.85, .85, 0):
-            art.solid('fine', leaf(p, q + 5, a + turn, 10.5, 3))
+    ridge = [(x0 + (x1 - x0) * k / 24, top + 4 + 5 * sin(k * 1.3) + rnd.uniform(-2, 2)) for k in range(25)]
+    art.solid('mid', foliage([(x0, foot)] + ridge + [(x1, foot)], rnd, 8, 1.2))
     for k in range(blooms):
-        x = x0 + (x1 - x0) * (k + .5) / blooms + rnd.uniform(-9, 9)
-        rose(x, rnd.uniform(top - 4, foot - 14), rnd.uniform(5.2, 6.8))
+        x = x0 + (x1 - x0) * (k + .5) / blooms + rnd.uniform(-7, 7)
+        rose(x, top + (9 if k % 2 else 19) + rnd.uniform(-3, 3), rnd.uniform(5.6, 6.8))
 
 
 for s, x0, x1 in both(262, 566):

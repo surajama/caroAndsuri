@@ -4,16 +4,18 @@ Usage (from the repo root):  python3 tools/venues/pitamo.py
 
 Proportions are traced from Caroline's own two photographs, taken from the lawn. A tree hides most of the left tower
 there, so it is matched to the right one. The gateway wall on the right is drawn shorter than it really is, so that
-everything fits, and the big tree in front of the left tower is left out.
+everything fits, the trees around the left tower are left out, and the couple's logo takes the place of the two
+monograms painted on it.
 """
 import random
-from math import atan2, cos, hypot, pi, sin, sqrt
+import re
+from math import atan2, cos, pi, sin, sqrt
 
-from pen import Drawing, bow, box, curve, leaf, ring
+from pen import ROOT, Drawing, bow, box, curve, foliage, leaf, ring, thin
 
 rnd = random.Random(23)
 GROUND, FRONT = 690, 768
-art = Drawing('pitamo', 'Line drawing of the garden front of Hacienda Villanueva del Pítamo', (0, 108, 1200, 662), tolerance=.06, grid=20)
+art = Drawing('pitamo', 'Line drawing of the garden front of Hacienda Villanueva del Pítamo', (0, 108, 1200, 662), tolerance=.06, grid=20, scraps=5)
 U = .465                                            # drawing units per unit measured on the photograph
 LEFT, TOWER, MAIN = 104, 290 * U, 840 * U           # left edge of the house, width of a tower, width between them
 T1, T2 = LEFT, LEFT + TOWER + MAIN                  # left edges of the towers
@@ -50,39 +52,6 @@ for cx, cy, n, wide in ((300, 742, 5, 60), (430, 726, 4, 50), (540, 750, 5, 70),
     for k in range(n):
         tuft(cx + rnd.uniform(-wide, wide), cy + rnd.uniform(-7, 7), rnd.uniform(6, 10))
 level('mid', 14, 1186, FRONT)
-
-
-# ---------- the Norfolk Island pine behind the left tower ----------
-def bough(x, y, reach, s, rise):
-    """A long thin branch, lifting towards its tip, with little brushes of needles along the top."""
-    stem = curve([(x, y), (x + s * reach * .35, y - rise * .12), (x + s * reach * .72, y - rise * .5), (x + s * reach, y - rise)], steps=8)
-    count = max(3, round(reach / 5))
-    brushes = []
-    for k in range(count):
-        t = .2 + .8 * (k + rnd.uniform(.3, .7)) / count
-        px, py = stem[min(len(stem) - 1, int(t * (len(stem) - 1)))]
-        size = (3.6 + 5.4 * sin(pi * min(1, t) ** 1.3)) * rnd.uniform(.8, 1.15) * min(1, .5 + reach / 90)
-        for turn in (-1.15, -.6, -.1):
-            brushes.append(bow((px, py), (px + s * size * .5 * cos(turn), py + size * .35 * sin(turn)), (px + s * size * cos(turn), py + size * sin(turn))))
-        if k % 2:
-            brushes.append(bow((px, py), (px + s * size * .4, py + 1), (px + s * size * .75, py + size * .4)))
-    art.stroke('fine', *brushes)
-    art.stroke('mid', stem)
-
-
-PINE, PEAK = 90, 128
-art.solid('mid', [(PINE - .8, PEAK), (PINE + .8, PEAK)] + [(PINE + 7, 640), (PINE + 11, GROUND + 14), (PINE - 11, GROUND + 14), (PINE - 7, 640)])
-y, k = PEAK + 9, 0
-while y < 590:
-    t = (y - PEAK) / (590 - PEAK)
-    for s in (-1, 1):
-        reach = (8 + 66 * t ** .62) * rnd.uniform(.82, 1.04)
-        half = .8 + 6 * t
-        bough(PINE + s * half, y + rnd.uniform(-4, 4), reach, s, reach * rnd.uniform(.12, .3) + 3 * (1 - t))
-        if t > .12:                                                  # shorter boughs coming towards us
-            bough(PINE + s * half * .3, y + 9 + rnd.uniform(-2, 3), reach * rnd.uniform(.4, .6), s, reach * .04)
-    y += 15 + 15 * t
-art.stroke('fine', *[bow((PINE, PEAK + 5), (PINE + d * .5, PEAK), (PINE + d, PEAK - 7)) for d in (-5, -2, 2, 5)])
 
 
 # ---------- pieces of the house ----------
@@ -142,7 +111,7 @@ def window(x, h0, h1, wide, rise, iron=False):
 
 def quoins(x0, x1, y0, y1):
     """Courses of painted brick up a corner."""
-    n = round((y1 - y0) / 8.4)
+    n = round((y1 - y0) / 12)
     step = (y1 - y0) / n
     for k in range(n):
         art.solid('fine', box(x0, y0 + k * step + .9, x1, y0 + (k + 1) * step - .9))
@@ -176,8 +145,8 @@ for x, h in ((MID - 104, 26), (MID - 60, 20), (MID + 44, 22)):      # chimneys f
 rail = ROOF - 30
 level('mid', M0, M1, rail)
 level('fine', M0, M1, rail + 3, ROOF - 4)
-for k in range(1, 76):
-    x = M0 + (M1 - M0) * k / 76
+for k in range(1, 56):
+    x = M0 + (M1 - M0) * k / 56
     art.stroke('fine', [(x, rail + 3), (x, ROOF - 4)])
 for x, s in ((M0 + 13.5, 0), (MID - 70, .8), (MID + 70, .8), (M1 - 13.5, 0)):
     post(x, ROOF, rail - 5, 9, s)
@@ -229,9 +198,9 @@ for x0 in (T1, T2):
     panes(cx, half, top, low, 0)
     art.stroke('fine', [(cx - 2.5, top - 6.6), (cx - 2, top - 1.5), (cx + 2, top - 1.5), (cx + 2.5, top - 6.6)])
     wide, rail = 27, low - 33
-    for k in range(17):
-        x = cx - wide + 2 * wide * k / 16
-        art.stroke('mid' if k in (0, 16) else 'fine', [(x, rail), (x, low)])
+    for k in range(13):
+        x = cx - wide + 2 * wide * k / 12
+        art.stroke('mid' if k in (0, 12) else 'fine', [(x, rail), (x, low)])
     level('mid', cx - wide, cx + wide, rail)
     level('fine', cx - wide, cx + wide, rail + 3.4)
     for s in (-1, 1):
@@ -244,9 +213,6 @@ lantern(M1, BAND1 + 32, -1)
 # ---------- the terrace steps ----------
 for k, (y0, y1) in enumerate(((GROUND, GROUND + 5), (GROUND + 5, GROUND + 10), (GROUND + 10, GROUND + 15))):
     art.solid('mid', box(M0 + 5 - 3 * k, y0, M1 - 5 + 3 * k, y1))
-    for j in range(1, 60):
-        x = M0 + 5 + (M1 - M0 - 10) * (j + .5 * (k % 2)) / 60
-        art.stroke('fine', [(x, y0 + 1.2), (x, y1 - 1.2)])
 art.stroke('bold', [(M0 + 5, GROUND), (M1 - 5, GROUND)])
 
 # ---------- the covered passage and the gateway wall ----------
@@ -291,15 +257,27 @@ art.stroke('fine', [(C - 14, WALL - 94), (C + 13, WALL - 94)], [(C + 9, WALL - 9
 for a, b in ((-15, 97), (-15, 91), (-18, 94)):
     art.stroke('fine', ring(C + a, WALL - b, 1.8, steps=10))
 
-# the two monograms: S with B, and V with P
-for x, letters in ((C - 86, (
-        [(6.4, -7), (3.4, -10.8), (-2.6, -10.8), (-6.4, -7), (-4.4, -2.6), (0, 0), (4.4, 2.6), (6.4, 7), (2.6, 10.8), (-3.4, 10.8), (-6.4, 7)],
-        [(-1.8, -6.8), (-1.8, 6.8)], [(-1.8, -6.8), (2.2, -6), (2.4, -1.6), (-1.8, 0), (3, 1.4), (3, 5.8), (-1.8, 6.8)])), (C + 86, (
-        [(-7, -8.5), (-3.4, 0), (.6, 9.5)], [(.6, 9.5), (1.4, 0), (1.2, -10)], [(1.2, -9.6), (6, -9.4), (7.6, -5), (5.4, -1), (1.4, -.6)]))):
-    y = WALL + 44
-    outline('mid', ring(x, y, 21, steps=40)[:-1], ring(x, y, 15.5, steps=36)[:-1])
-    for stroke in letters:
-        art.stroke('mid', curve([(x + a, y + b) for a, b in stroke], steps=5))
+# the wedding logo, where the hacienda has its two monograms
+def logo(x, y, size):
+    """The artwork in logo.svg: a flower outline, with one pair of strokes repeated in each of its five petals."""
+    flower = [p for k in range(5) for p in ring(242 * sin(2 * pi * k / 5), -242 * cos(2 * pi * k / 5), 241,
+                                                start=2 * pi * k / 5 - pi / 2 - 1.26, end=2 * pi * k / 5 - pi / 2 + 1.26, steps=24)]
+    art.solid('mid', [(x + a * size, y + b * size) for a, b in flower])
+    petal = re.search(r'<g id="p">(.*?)</g>', (ROOT / 'logo.svg').read_text(), re.S).group(1)
+    for d in re.findall(r' d="([^"]+)"', petal):
+        shapes = [[tuple(map(float, p)) for p in re.findall(r'(-?[\d.]+) (-?[\d.]+)', part)] for part in d.split('M')[1:]]
+        path = ''
+        for k in range(5):
+            c, s = cos(2 * pi * k / 5), sin(2 * pi * k / 5)
+            for shape in shapes:
+                half = len(shape) // 2
+                line = thin(shape[:half + 1], 1.5)[:-1] + thin(shape[half:], 1.5)
+                path += 'M' + 'L'.join(f'{a * c - b * s:.0f} {a * s + b * c:.0f}' for a, b in line) + 'Z'
+        art.ink(path, x, y, size, 'logo')
+
+
+for x in (C - 78, C + 78):
+    logo(x, WALL + 50, .064)
 
 # the tiled roof over the passage
 ridge, eave = up(364), up(300)
@@ -318,39 +296,19 @@ for x in (P0 + 14, P0 + 50, P0 + 86):                                # iron brac
 
 
 # ---------- planting ----------
-def scatter(allowed, x0, y0, x1, y1, gap, tries=5000):
-    spots = []
-    for _ in range(tries):
-        x, y = rnd.uniform(x0, x1), rnd.uniform(y0, y1)
-        if allowed(x, y) and all(hypot(x - p, y - q) > gap for p, q in spots):
-            spots.append((x, y))
-    return spots
-
-
-def leafy(x0, x1, top, foot, gap=7, size=9.5):
-    """Hedges and shrubs, thick with small leaves. top: a function giving the upper edge."""
-    art.solid(None, [(x0, foot)] + [(x0 + (x1 - x0) * k / 60, top(x0 + (x1 - x0) * k / 60)) for k in range(61)] + [(x1, foot)])
-    count = round((x1 - x0) / 4.6)
-    ridge = [(x0 + (x1 - x0) * (k + .5) / count, 0) for k in range(count)]
-    for x, _ in ridge:
-        art.solid('fine', leaf(x, top(x) + 6, -pi / 2 + rnd.uniform(-.7, .7), size * rnd.uniform(.85, 1.1), size * .27))
-    high = min(top(x) for x, _ in ridge)
-    for x, y in sorted(scatter(lambda p, q: q > top(p) + 6, x0 + 1, high, x1 - 1, foot - 2, gap), key=lambda p: p[1]):
-        art.solid('fine', leaf(x, y + size / 2, -pi / 2 + rnd.uniform(-1.2, 1.2), size, size * .27))
+def leafy(x0, x1, top, foot):
+    """Hedges and shrubs. top: a function giving the upper edge."""
+    ridge = [(x0 + (x1 - x0) * k / 60, top(x0 + (x1 - x0) * k / 60)) for k in range(61)]
+    art.solid('mid', [(x, min(y, foot)) for x, y in foliage([(x0, foot)] + ridge + [(x1, foot)], rnd, 7.5)])
 
 
 def mound(x0, x1, height, foot):
-    leafy(x0, x1, lambda x: foot - height * sqrt(max(0, 1 - ((2 * x - x0 - x1) / (x1 - x0)) ** 2)) - 1, foot, 7.4, 8.5)
+    leafy(x0, x1, lambda x: foot - 3 - height * sqrt(max(0, 1 - ((2 * x - x0 - x1) / (x1 - x0)) ** 2)), foot)
 
 
 def cypress(x, top, foot, half):
     side = [(x + half * (k / 12) ** .6 * (1 if k < 11 else .8), top + (foot - top) * k / 12) for k in range(13)]
     art.solid('mid', curve([(2 * x - a, b) for a, b in side[:0:-1]] + side, steps=3))
-    for k in range(1, 12):
-        w = side[k][0] - x
-        for d in (-.55, 0, .55):
-            y = side[k][1] + (3 if d else 0)
-            art.stroke('fine', bow((x + d * w, y + 5), (x + d * w * 1.15, y), (x + d * w * .8, y - 5)))
 
 
 def yucca(x, foot, stems):
@@ -368,17 +326,17 @@ yucca(M0 + 31, GROUND, ((9, 30, 23), (-6, 54, 21)))
 yucca(M1 - 31, GROUND, ((9, 42, 23), (-5, 66, 25)))
 for x in (T1 + TOWER - 32, T2 + 32):
     cypress(x, 632, GROUND + 6, 8.5)
-for x0, x1, h in ((T1 + 8, T1 + 48, 15), (T1 + 44, T1 + 90, 19), (T1 + 114, T1 + TOWER + 2, 13), (T2 + 46, T2 + 92, 18), (T2 + 84, END + 6, 17)):
+for x0, x1, h in ((T1 + 34, T1 + 90, 17), (T2 + 46, T2 + 100, 17)):
     mound(x0, x1, h, GROUND + 12)
 
 # the railings, then the hedge in front of them
 RAIL, HEDGE = 628, 664
 for y in (RAIL + 9, RAIL + 13):
     level('fine', W0 - 4, 1186, y)
-n = 34
+n = 26
 for k in range(n + 1):
     x = W0 - 2 + (1184 - W0) * k / n
-    tall = k % 11 == 5
+    tall = k % 8 == 4
     art.stroke('mid' if tall else 'fine', [(x, RAIL - (8 if tall else 0)), (x, HEDGE + 12)])
     if tall:
         finial(x, RAIL - 6, .75)
@@ -394,15 +352,15 @@ sides = [[(x + s * (6.4 + 4 * max(0, 1 - k / 6) - 1.6 * k / n), y) for k, (x, y)
 art.solid('mid', sides[0] + sides[1][::-1])
 for dx in (-13, -8, -1, 6, 12):
     tuft(trunk[0][0] + dx, trunk[0][1] + 2, 9)
-for k in range(100):                                                 # rings left by old fronds
-    t = (k + .5) / 100 * n
+for k in range(56):                                                 # rings left by old fronds
+    t = (k + .5) / 56 * n
     i, f = int(t), t % 1
     a, b = [tuple(p[i][j] + (p[i + 1][j] - p[i][j]) * f for j in (0, 1)) for p in sides]
     d = 2.4 if k % 2 else -.4
     art.stroke('fine', bow((a[0] + 1, a[1]), ((a[0] + b[0]) / 2 + d, a[1] + 3.6), (b[0] - 1, b[1])))
 
 
-def frond(x, y, angle, length, droop, leaves=20):
+def frond(x, y, angle, length, droop, leaves=13):
     """A feathery palm frond arching out from (x, y)."""
     stem = [(x + cos(angle) * length * t, y + sin(angle) * length * t + droop * t * t) for t in (k / leaves for k in range(leaves + 1))]
     hang = {-1: [], 1: []}
