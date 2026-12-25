@@ -1,0 +1,147 @@
+"""A small drawing kit for the fine-line venue drawings.
+
+Things are drawn from back to front. A solid shape hides every line already drawn behind it, and the hidden parts
+are really cut away, so a finished drawing is nothing but lines and works on any background.
+"""
+from math import cos, hypot, pi, sin
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+WEIGHTS = ('bold', 'mid', 'fine')
+
+
+def curve(pts, close=False, steps=8):
+    """Points along a smooth line through `pts`."""
+    p = [pts[-1], *pts, pts[0], pts[1]] if close else [pts[0], *pts, pts[-1]]
+    out = [p[1]]
+    for a, b, c, d in zip(p, p[1:], p[2:], p[3:]):
+        for k in range(1, steps + 1):
+            t = k / steps
+            out.append(tuple(.5 * (2 * b[i] + (c[i] - a[i]) * t + (2 * a[i] - 5 * b[i] + 4 * c[i] - d[i]) * t * t
+                                   + (3 * b[i] - a[i] - 3 * c[i] + d[i]) * t ** 3) for i in (0, 1)))
+    return out
+
+
+def ring(x, y, rx, ry=None, start=0.0, end=2 * pi, steps=40):
+    ry = rx if ry is None else ry
+    return [(x + rx * cos(start + (end - start) * k / steps), y + ry * sin(start + (end - start) * k / steps)) for k in range(steps + 1)]
+
+
+def box(x0, y0, x1, y1):
+    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+
+
+def bow(a, b, c, steps=6):
+    """A single curved stroke from a to c, pulled towards b."""
+    return [tuple((1 - t) ** 2 * a[i] + 2 * t * (1 - t) * b[i] + t * t * c[i] for i in (0, 1)) for t in (k / steps for k in range(steps + 1))]
+
+
+def leaf(x, y, angle, length, width, bend=0.0):
+    """The outline of a pointed leaf growing from (x, y)."""
+    ux, uy = cos(angle), sin(angle)
+    tip = (x + ux * length - uy * bend, y + uy * length + ux * bend)
+
+    def side(s):
+        return x + ux * length * .45 - uy * (s * width + bend * .35), y + uy * length * .45 + ux * (s * width + bend * .35)
+    return bow((x, y), side(1), tip) + bow(tip, side(-1), (x, y))[1:-1]
+
+
+def _inside(x, y, poly):
+    odd = False
+    for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1]):
+        if (y0 > y) != (y1 > y) and x < (x1 - x0) * (y - y0) / (y1 - y0) + x0:
+            odd = not odd
+    return odd
+
+
+def _bounds(pts):
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def _thin(pts, tol=.12):
+    """Drop points that make no visible difference."""
+    if len(pts) < 3:
+        return pts
+    (x0, y0), (x1, y1) = pts[0], pts[-1]
+    size = hypot(x1 - x0, y1 - y0)
+    far = [abs((x1 - x0) * (y0 - y) - (x0 - x) * (y1 - y0)) / size if size else hypot(x - x0, y - y0) for x, y in pts]
+    k = max(range(len(pts)), key=far.__getitem__)
+    return [pts[0], pts[-1]] if far[k] < tol else _thin(pts[:k + 1], tol)[:-1] + _thin(pts[k:], tol)
+
+
+class Drawing:
+    def __init__(self, name, label, view):
+        self.name, self.label, self.view, self.items = name, label, view, []
+
+    def stroke(self, weight, *lines):
+        self.items += [(weight, list(pts), None) for pts in lines]
+
+    def solid(self, weight, *shapes):
+        """A closed outline that hides what is behind it. Weight None hides without drawing an outline."""
+        self.items += [(weight, list(pts) + [pts[0]], list(pts)) for pts in shapes]
+
+    def dot(self, *spots):
+        self.items += [('dot', [(x, y)], r) for x, y, r in spots]
+
+    def _visible(self, pts, covers):
+        runs, run = [], []
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            lo_x, hi_x, lo_y, hi_y = min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1)
+            near = [poly for poly, (a, b, c, d) in covers if a <= hi_x and c >= lo_x and b <= hi_y and d >= lo_y]
+            cuts = {0.0, 1.0}
+            for poly in near:
+                for (px, py), (qx, qy) in zip(poly, poly[1:] + poly[:1]):
+                    den = (x1 - x0) * (qy - py) - (y1 - y0) * (qx - px)
+                    if den:
+                        t = ((px - x0) * (qy - py) - (py - y0) * (qx - px)) / den
+                        s = ((px - x0) * (y1 - y0) - (py - y0) * (x1 - x0)) / den
+                        if 0 < t < 1 and 0 <= s <= 1:
+                            cuts.add(t)
+            cuts = sorted(cuts)
+            for t0, t1 in zip(cuts, cuts[1:]):
+                m = (t0 + t1) / 2
+                a, b = [(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t) for t in (t0, t1)]
+                if any(_inside(x0 + (x1 - x0) * m, y0 + (y1 - y0) * m, poly) for poly in near):
+                    if run:
+                        runs.append(run)
+                    run = []
+                else:
+                    run = run + [b] if run else [a, b]
+        return runs + [run] if run else runs
+
+    def save(self):
+        paths, covers = {w: [] for w in WEIGHTS}, []
+        dots = []
+        for weight, pts, extra in reversed(self.items):
+            if weight == 'dot':
+                (x, y), r = pts[0], extra
+                if not any(_inside(x, y, poly) for poly, _ in covers):
+                    dots.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}"/>')
+                continue
+            if weight:
+                for run in self._visible(pts, covers):
+                    if sum(hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(run, run[1:])) > .8:
+                        paths[weight].append(self._path(_thin(run)))
+            if extra:
+                covers.append((extra, _bounds(extra)))
+        x, y, w, h = self.view
+        art = ''.join(f'<path class="{k}" d="{"".join(reversed(v))}"/>' for k, v in paths.items() if v)
+        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" class="venue-art" viewBox="{x} {y} {w} {h}" role="img" aria-label="{self.label}" '
+               'fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">'
+               f'{art}<g class="dots" fill="currentColor" stroke="none">{"".join(dots)}</g></svg>\n')
+        svg = svg.replace('class="bold"', 'class="bold" stroke-width="1.9"').replace('class="fine"', 'class="fine" stroke-width=".8"')
+        out = ROOT / 'venues' / f'{self.name}.svg'
+        out.parent.mkdir(exist_ok=True)
+        out.write_text(svg)
+        print(out.relative_to(ROOT), len(svg) // 1024, 'KB')
+
+    @staticmethod
+    def _path(pts):
+        q = [(round(x * 10), round(y * 10)) for x, y in pts]
+
+        def f(v):
+            return f'{v / 10:g}'
+        d = f'M{f(q[0][0])} {f(q[0][1])}l'
+        d += ' '.join(f'{f(b[0] - a[0])} {f(b[1] - a[1])}' for a, b in zip(q, q[1:]))
+        return d.replace(' -', '-')

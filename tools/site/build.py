@@ -204,6 +204,7 @@ def details(e):
 
 def day_pages():
     for day in DAYS:
+        drawing = (ROOT / 'venues' / f'{day["drawing"]}.svg').read_text().strip() if day['drawing'] else ''
         others = ''.join(f'<a href="{d["slug"]}.html">{d["name"]}</a>' for d in DAYS if d is not day)
         sections = ''
         for key in day['events']:
@@ -216,9 +217,9 @@ def day_pages():
         <div class="details paper">{details(e)}</div>
       </div>
     </section>'''
-        page(day['slug'], day['name'], f'''    <header class="day-top paper"><div class="wrap">
+        page(day['slug'], day['name'], f'''    <header class="day-top paper{' has-drawing' if drawing else ''}"><div class="wrap">
       <h1>{day['name']}</h1><p class="theme">{day['theme']}</p>
-      {facts(day, 'date', 'time', 'dress', 'where')}</div></header>{sections}
+      {facts(day, 'date', 'time', 'dress', 'where')}{drawing}</div></header>{sections}
     <nav class="other-days paper" aria-label="Other days">{others}</nav>''')
 
 
