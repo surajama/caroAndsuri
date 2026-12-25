@@ -92,7 +92,7 @@
       text-align: center;
       color: #fff;
       font-family: 'Zaslia', Georgia, serif; /* letter-spacing must stay at 0: see fonts/fonts.css */
-      font-size: clamp(28px, 6.6dvh, 62px);
+      font-size: clamp(28px, min(6.6dvh, 13vw), 62px);
       line-height: 1.1;
       word-spacing: 0.16em;
       -webkit-text-stroke: 0.5px #fff; /* its hairlines vanish over the pale glass */
@@ -610,7 +610,7 @@
         '<link rel="stylesheet" href="fonts/fonts.css">');
       const hint = document.createElement('div');
       hint.className = 'enter-hint';
-      hint.textContent = 'OPEN ME';
+      hint.textContent = 'TAP TO OPEN';
       document.body.appendChild(hint);
       let ready = false;
       setTimeout(() => { ready = true; hint.classList.add('shown'); }, (END + 0.4) * 1000);
