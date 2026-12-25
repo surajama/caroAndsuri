@@ -12,6 +12,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
+[hidden] { display: none !important; }
 
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 24px; }
 
@@ -43,6 +44,8 @@ h1 { font-size: clamp(1.9rem, 1.3rem + 3vw, 3.6rem); }
 h2 { font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.3rem); }
 h3 { font-size: 1.3em; font-weight: 600; line-height: 1.25; }
 p { max-width: 62ch; text-wrap: pretty; }
+
+.theme { font-size: 1.45em; font-style: italic; line-height: 1.25; }
 
 /* Wording we are still waiting for */
 .tbc { font-style: italic; opacity: 0.72; }
@@ -208,10 +211,12 @@ p { max-width: 62ch; text-wrap: pretty; }
   transition: transform 0.35s ease;
 }
 .day-card:hover { transform: translateY(-6px); }
-.day-card .cut { width: min(60%, 180px); margin: auto; padding-block: 26px; }
+.day-card .cut { width: min(60%, 180px); margin-inline: auto; padding-block: 26px; }
 .day-card h3 { font-size: 1.45em; }
 .day-card span { display: block; color: var(--read); font-weight: 600; line-height: 1.35; }
-.day-card span:last-child { margin-top: 0.4em; font-weight: 500; }
+.day-card .date, .day-card .venue { font-weight: 500; }
+.day-card .venue { margin-top: 0.4em; }
+.day-card em { display: block; color: var(--read); margin-bottom: 0.5em; font-size: 1.2em; font-weight: 600; line-height: 1.25; }
 
 .rsvp-band { background-color: var(--brown); color: var(--cream); text-align: center; padding: clamp(56px, 8vw, 96px) var(--gutter); }
 .rsvp-band h2 { text-transform: none; letter-spacing: 0.03em; margin-bottom: 0.9em; }
@@ -228,6 +233,7 @@ p { max-width: 62ch; text-wrap: pretty; }
 .day-row .stops { background-color: var(--cream); color: var(--brown); padding: 14px 32px 30px; margin: 14px; }
 .stop { padding: 18px 0; border-bottom: 1px solid rgba(45, 32, 17, 0.32); }
 .body .stop p { margin: 0; }
+.stops .theme { padding-top: 14px; }
 .stops .button { margin-top: 24px; }
 
 /* ---------- Day pages: each event wears its invitation card ---------- */
@@ -235,7 +241,11 @@ p { max-width: 62ch; text-wrap: pretty; }
 .day-switch a { font-weight: 600; }
 .day-switch a[aria-current='page'] { text-decoration: none; }
 .day-top { padding: 104px 0 30px; background-color: var(--brown); color: var(--cream); }
-.day-top h1 { margin-bottom: 0.35em; }
+.day-top h1 { margin-top: 0.6em; }
+.day-facts { display: flex; flex-wrap: wrap; gap: 18px clamp(32px, 6vw, 76px); margin-top: 26px; }
+.day-facts dt { font-weight: 600; opacity: 0.8; }
+.day-facts dd { font-size: 1.12em; font-weight: 600; line-height: 1.35; }
+.day-facts dd a, .day-facts dd .tbc { font-size: 0.88em; font-weight: 500; }
 
 .event { position: relative; isolation: isolate; padding-block: clamp(64px, 8vw, 112px); background-color: var(--paper); color: var(--ink); }
 .event .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 84px); align-items: start; }
@@ -301,11 +311,11 @@ p { max-width: 62ch; text-wrap: pretty; }
 /* ---------- RSVP ---------- */
 .rsvp-page { background-color: var(--brown); color: var(--cream); }
 .rsvp-page .body h2 { color: inherit; }
-form { max-width: 720px; display: grid; gap: 26px; }
+form { max-width: 720px; display: grid; gap: 28px; }
 form label, legend { font-weight: 600; }
 fieldset { border: 0; padding: 0; min-width: 0; }
 legend { padding: 0; margin-bottom: 8px; }
-form input:not([type='checkbox'], [type='radio']), textarea {
+form input:not([type='checkbox'], [type='radio']), form select, textarea {
   display: block;
   width: 100%;
   margin-top: 6px;
@@ -318,7 +328,20 @@ form input:not([type='checkbox'], [type='radio']), textarea {
 }
 .choice { display: flex; align-items: baseline; gap: 12px; padding: 7px 0; font-weight: 500; }
 .choice input { flex: none; width: 1.05em; height: 1.05em; accent-color: var(--lilac); transform: translateY(0.12em); }
+form select {
+  appearance: none;
+  padding-right: 2.4em;
+  background: var(--cream) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%232d2011' stroke-width='1.6'/%3E%3C/svg%3E") right 0.8em center / 13px no-repeat;
+}
+.choice em { opacity: 0.8; }
+.guests { display: grid; gap: 28px; }
+.guest { display: grid; gap: 22px; padding: 4px clamp(18px, 3vw, 30px) 28px; border: 1px solid rgba(215, 207, 190, 0.5); }
+.guest > legend { margin: 0 0 0 -8px; padding: 0 8px; font-size: 1.4em; }
+.trap { position: absolute; left: -9999px; }
+.thanks { outline: 0; }
+.thanks ul { padding-left: 1.1em; margin-bottom: 1.4em; font-size: 1.12em; }
 form .button { justify-self: start; }
+form .button:disabled { opacity: 0.5; cursor: progress; }
 form .button:hover { background: var(--cream); color: var(--brown); border-color: var(--cream); }
 .form-note { min-height: 1.5em; font-weight: 600; }
 
@@ -335,9 +358,7 @@ form .button:hover { background: var(--cream); color: var(--brown); border-color
   .days { grid-template-columns: 1fr; }
   .day-row, .event .wrap, .chapter { grid-template-columns: minmax(0, 1fr); }
   .day-row header { display: grid; grid-template-columns: 1fr auto; gap: 2px 20px; align-items: center; padding: 22px 22px 8px; }
-  .day-row header h2 { align-self: end; }
-  .day-row header p { align-self: start; }
-  .day-row .cut { width: 92px; grid-area: 1 / 2 / span 2; }
+  .day-row .cut { width: 92px; }
   .day-row[style*='--paper: var(--cream)'] .stops { border-left: 0; border-top: 1px solid var(--olive); }
   .day-row .stops { padding: 6px 22px 26px; }
   .event-title { position: static; }

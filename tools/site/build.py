@@ -5,10 +5,12 @@ Usage (from the repo root):  python3 tools/site/build.py
 Words live in content.py; the look lives in site.css; the menu's behaviour and artwork in site.js and
 invite-art.js. Edit those, not the generated .html files.
 """
+import json
+from html import escape
 from pathlib import Path
 from urllib.parse import quote
 
-from content import (ARRIVING, DAYS, EVENTS, FAQ, FAVOURITES, GUIDE, HOTELS, RSVP_BY, RSVP_ENDPOINT, SHUTTLES, STORY)
+from content import (ARRIVING, DATES, DAYS, DISHES, EVENTS, FAQ, FAVOURITES, GUIDE, HOTELS, RSVP_BY, RSVP_ENDPOINT, SHUTTLES, STORY)
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 TBC = '<span class="tbc">To be confirmed</span>'
@@ -49,7 +51,7 @@ def menu(current):
     for slug, label in MENU:
         sub = ''
         if slug == 'schedule':
-            sub = '<ul>' + ''.join(f'<li>{link(d["slug"], f"Day {n}: {names(d)}", current)}</li>' for n, d in enumerate(DAYS, 1)) + '</ul>'
+            sub = '<ul>' + ''.join(f'<li>{link(d["slug"], f"{d["name"]}: {names(d)}", current)}</li>' for d in DAYS) + '</ul>'
         items += f'<li>{link(slug, esc(label), current)}{sub}</li>'
     return items
 
@@ -99,28 +101,20 @@ def masthead(title, paper, ink, window, photo='glass', zoom=900):
     </header>'''
 
 
-def when(event):
-    if not event['start']:
-        return None
-    return event['start'] + (f' to {event["end"]}' if event['end'] else '')
-
-
 # ---------- Home ----------
 def home():
     cards = ''
-    for n, day in enumerate(DAYS, 1):
+    for day in DAYS:
         first = EVENTS[day['events'][0]]
-        venue = first['venue']
         listed = ''.join(f'<span>{esc(EVENTS[e]["name"])}</span>' for e in day['events'])
-        style = colours(first['paper'], first['ink'])
         cards += f'''
-          <li><a class="day-card paper" href="{day['slug']}.html" style="{style}">
-            <h3>Day {n}</h3><div class="cut" data-mandala="{first['card']}"></div>
-            {listed}<span>{venue}</span></a></li>'''
+          <li><a class="day-card paper" href="{day['slug']}.html" style="{colours(first['paper'], first['ink'])}">
+            <h3>{day['name']}</h3><span class="date">{day['date']}</span><div class="cut" data-mandala="{first['card']}"></div>
+            <em>{day['theme']}</em>{listed}<span class="venue">{first['venue']}</span></a></li>'''
     page('home', 'Welcome', f'''    <section class="hero paper">
       <div class="cut" data-window="flower" data-photo="glass" data-zoom="900"></div>
       <h1>Caroline &amp; Suraj</h1>
-      <p>Three days of celebrations in Sevilla, Spain</p>
+      <p>{DATES}<br>Sevilla, Spain</p>
     </section>
     <section class="body wrap">
       <p class="lede">We’re getting married, and we’d love you to be there. Here’s everything you need to plan your trip.</p>
@@ -137,16 +131,17 @@ def home():
 # ---------- Schedule ----------
 def schedule():
     rows = ''
-    for n, day in enumerate(DAYS, 1):
+    for day in DAYS:
         events = [EVENTS[e] for e in day['events']]
         stops = ''.join(f'''
-            <div class="stop"><h3>{esc(e['name'])}</h3><p>{e['venue']}</p><p>{when(e) or '<span class="tbc">Time to be confirmed</span>'}</p></div>''' for e in events)
+            <div class="stop"><h3>{esc(e['name'])}</h3><p>{e['venue']}</p></div>''' for e in events)
         rows += f'''
         <section class="day-row paper" style="{colours(events[0]['paper'], events[0]['ink'])}">
-          <header><h2>Day {n}</h2><p>{events[0]['date'] or '<span class="tbc">Date to be confirmed</span>'}</p>
+          <header><div><h2>{day['name']}</h2><p>{day['date']}</p></div>
             <div class="cut" data-mandala="{events[0]['card']}"></div></header>
-          <div class="stops paper">{stops}
-            <a class="button" href="{day['slug']}.html">Day {n} in detail</a></div>
+          <div class="stops paper"><p class="theme">{day['theme']}</p>{stops}
+            <div class="stop"><p>{day['time']}</p><p>{day['dress']}</p></div>
+            <a class="button" href="{day['slug']}.html">{day['name']} in detail</a></div>
         </section>'''
     page('schedule', 'Schedule', masthead('Schedule', 'lilac', 'cream', 'flower') + f'''
     <div class="body wrap">{rows}
@@ -154,15 +149,9 @@ def schedule():
 
 
 def details(e):
-    dress = e['dress'] or TBC
-    pins = (f'<a href="{e["pinterest"]}" target="_blank" rel="noopener">Outfit inspiration on Pinterest</a>' if e['pinterest']
-            else '<span class="tbc">Pinterest board to come</span>')
     where = f'{e["venue"]}' + (f'<br>{e["address"]}' if e['address'] else '')
     rows = [
-        ('Date', e['date'] or TBC),
-        ('Time', when(e) or TBC),
         ('Where', f'<p>{where}</p><p><a href="{maps(e["maps"])}" target="_blank" rel="noopener">Open in Google Maps</a></p>'),
-        ('Dress code', f'<p>{dress}</p><p>{pins}</p>'),
         ('Getting there', e['transport'] or TBC),
         ('Food and drink', e['food'] or TBC),
     ]
@@ -172,8 +161,10 @@ def details(e):
 
 
 def day_pages():
-    for n, day in enumerate(DAYS, 1):
-        switch = ''.join(f'<li>{link(d["slug"], f"Day {k}", day["slug"])}</li>' for k, d in enumerate(DAYS, 1))
+    for day in DAYS:
+        switch = ''.join(f'<li>{link(d["slug"], d["name"], day["slug"])}</li>' for d in DAYS)
+        pins = (f'<a href="{day["pinterest"]}" target="_blank" rel="noopener">Outfit inspiration on Pinterest</a>' if day['pinterest']
+                else '<span class="tbc">Pinterest board to come</span>')
         sections = ''
         for key in day['events']:
             e = EVENTS[key]
@@ -185,8 +176,14 @@ def day_pages():
         <div class="details paper"><p>{e['about']}</p><dl>{details(e)}</dl></div>
       </div>
     </section>'''
-        page(day['slug'], f'Day {n}', f'''    <header class="day-top paper"><div class="wrap">
-      <h1>Day {n}</h1><ul class="day-switch">{switch}<li><a href="schedule.html">Full schedule</a></li></ul></div></header>{sections}''')
+        page(day['slug'], day['name'], f'''    <header class="day-top paper"><div class="wrap">
+      <ul class="day-switch">{switch}<li><a href="schedule.html">Full schedule</a></li></ul>
+      <h1>{day['name']}</h1><p class="theme">{day['theme']}</p>
+      <dl class="day-facts">
+        <div><dt>Date</dt><dd>{day['date']}</dd></div>
+        <div><dt>Time</dt><dd>{day['time']}</dd></div>
+        <div><dt>Dress code</dt><dd>{day['dress']}<br>{pins}</dd></div>
+      </dl></div></header>{sections}''')
 
 
 # ---------- Information pages ----------
@@ -252,25 +249,45 @@ def faq():
     <div class="body wrap faq">{items}</div>''')
 
 
+MAX_PARTY = 12
+
+
 def rsvp():
-    boxes = ''.join(f'<label class="choice"><input type="checkbox" name="events" value="{esc(e["name"])}"> Day {n}: {esc(e["name"])}</label>'
-                    for n, day in enumerate(DAYS, 1) for e in (EVENTS[k] for k in day['events']))
+    """One block of questions per guest, cloned from the template by site.js as the party grows."""
+    if RSVP_ENDPOINT and not DISHES:
+        raise SystemExit('Add the real choices to DISHES in content.py before connecting the RSVP form.')
+    days = ''.join(f'<label class="choice"><input type="checkbox" data-field="{d["name"].lower()}"> <span>{d["name"]}, {d["date"].split(",")[0]}: {names(d)}</span></label>'
+                   for d in DAYS)
+    dishes = DISHES or [dict(name=f'Dish {n}', note='to be confirmed') for n in (1, 2, 3)]
+    plates = ''.join(f'<label class="choice"><input type="radio" data-field="dish" value="{escape(d["name"])}" required> '
+                     f'<span>{escape(d["name"])}{f" <em>{escape(d["note"])}</em>" if d["note"] else ""}</span></label>' for d in dishes)
+    sizes = '<option value="1">Just me</option>' + ''.join(f'<option value="{n}">{n} people, including me</option>' for n in range(2, MAX_PARTY + 1))
+    day_names = json.dumps({d['name'].lower(): d['name'] for d in DAYS})
     page('rsvp', 'RSVP', masthead('RSVP', 'brown', 'cream', 'flower') + f'''
     <div class="body wrap">
       <p class="lede">Please reply by {RSVP_BY}.</p>
-      <form data-endpoint="{RSVP_ENDPOINT or ''}">
-        <label>Your full name<input name="name" autocomplete="name" required></label>
-        <label>Email<input type="email" name="email" autocomplete="email" required></label>
-        <fieldset><legend>Will you be joining us?</legend>
-          <label class="choice"><input type="radio" name="attending" value="yes" required> Yes, I’ll be there</label>
-          <label class="choice"><input type="radio" name="attending" value="no"> Sorry, I can’t make it</label></fieldset>
-        <fieldset><legend>Which events will you come to?</legend>{boxes}</fieldset>
-        <label>Names of anyone in your party you’re replying for<textarea name="party" rows="2"></textarea></label>
-        <label>Dietary requirements or allergies<textarea name="dietary" rows="2"></textarea></label>
-        <label>A song that will get you dancing<input name="song"></label>
+      <form class="rsvp-form" data-endpoint="{RSVP_ENDPOINT or ''}" data-days="{escape(day_names)}">
+        <label>Your email<input type="email" name="email" autocomplete="email" maxlength="200" required></label>
+        <label>Who are you replying for?<select name="size">{sizes}</select></label>
+        <div class="guests"></div>
+        <fieldset class="song" hidden disabled><label>A song that will get you dancing<input name="song" maxlength="200"></label></fieldset>
+        <label class="trap" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
         <button class="button" type="submit">Send RSVP</button>
         <p class="form-note" role="status"></p>
       </form>
+      <div class="thanks" tabindex="-1" hidden></div>
+      <template id="guest">
+        <fieldset class="guest">
+          <legend></legend>
+          <label>Full name<input data-field="name" maxlength="120" required></label>
+          <fieldset><legend>Will <span class="who"></span> be joining us?</legend>
+            <label class="choice"><input type="radio" data-field="attending" value="yes" required> <span>Yes</span></label>
+            <label class="choice"><input type="radio" data-field="attending" value="no"> <span>Sorry, not this time</span></label></fieldset>
+          <fieldset data-when="attending" hidden disabled><legend>Which days?</legend>{days}</fieldset>
+          <fieldset data-when="saturday" hidden disabled><legend>Dinner at Saturday’s reception</legend>{plates}</fieldset>
+          <fieldset data-when="attending" hidden disabled><label>Dietary requirements or allergies<textarea data-field="dietary" rows="2" maxlength="500"></textarea></label></fieldset>
+        </fieldset>
+      </template>
     </div>''', body_class='rsvp-page')
 
 

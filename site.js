@@ -43,19 +43,99 @@ menu.addEventListener('focusout', (e) => { if (e.relatedTarget && !menu.contains
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen()) { setMenu(false); button.focus(); } });
 
 // ---- RSVP form ----
-// Until the form is connected to somewhere that stores replies (data-endpoint), it says so instead of pretending.
-const form = document.querySelector('form[data-endpoint]');
-if (form) form.addEventListener('submit', async (e) => {
-  e.preventDefault();
+// One block of questions per guest. Later questions appear only when they apply: the days once a guest is
+// coming, and the dinner choice once they've ticked Saturday. A hidden block is also disabled, so it is
+// neither required nor sent, but it keeps its answers in case the guest changes their mind.
+const form = document.querySelector('.rsvp-form');
+if (form) {
+  const DAY_NAMES = JSON.parse(form.dataset.days);
+  const { email, size, song, website } = form.elements;
+  const guests = form.querySelector('.guests');
   const note = form.querySelector('.form-note');
-  if (!form.dataset.endpoint) { note.textContent = 'Online RSVPs aren’t open yet, so this reply was not sent. Please check back soon.'; return; }
-  note.textContent = 'Sending…';
-  try {
-    const reply = await fetch(form.dataset.endpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
-    if (!reply.ok) throw new Error(reply.status);
-    form.reset();
-    note.textContent = 'Thank you! We have your reply.';
-  } catch (err) {
-    note.textContent = 'Something went wrong and your reply was not sent. Please try again in a moment.';
+  const field = (guest, name) => guest.querySelector(`[data-field="${name}"]`);
+  const chosen = (guest, name) => guest.querySelector(`[data-field="${name}"]:checked`)?.value;
+  const toggle = (block, on) => { block.hidden = !on; block.disabled = !on; };
+
+  function addGuest() {
+    const guest = document.getElementById('guest').content.firstElementChild.cloneNode(true);
+    const n = guests.children.length + 1;
+    for (const input of guest.querySelectorAll('[data-field]')) input.name = `${input.dataset.field}-${n}`;
+    if (n === 1) field(guest, 'name').autocomplete = 'name';
+    guests.append(guest);
   }
-});
+
+  function refresh() {
+    const party = Number(size.value);
+    while (guests.children.length < party) addGuest();
+    [...guests.children].forEach((guest, i) => {
+      toggle(guest, i < party);
+      const name = field(guest, 'name').value.trim();
+      guest.querySelector('legend').textContent = i === 0 ? 'About you' : name || `Guest ${i + 1}`;
+      guest.querySelector('.who').textContent = i === 0 ? 'you' : name || 'this guest';
+      const coming = chosen(guest, 'attending') === 'yes';
+      const when = { attending: coming, saturday: coming && field(guest, 'saturday').checked };
+      for (const block of guest.querySelectorAll('[data-when]')) toggle(block, when[block.dataset.when]);
+      const anyDay = Object.keys(DAY_NAMES).some((day) => field(guest, day).checked);
+      field(guest, Object.keys(DAY_NAMES)[0]).setCustomValidity(coming && !anyDay ? 'Please tick at least one day.' : '');
+    });
+    toggle(form.querySelector('.song'), [...guests.children].some((g) => !g.disabled && chosen(g, 'attending') === 'yes'));
+  }
+
+  const answers = () => ({
+    email: email.value.trim(),
+    website: website.value,
+    song: song.matches(':disabled') ? '' : song.value.trim(),
+    guests: [...guests.children].filter((g) => !g.disabled).map((g) => {
+      const attending = chosen(g, 'attending') === 'yes';
+      const reply = { name: field(g, 'name').value.trim(), attending };
+      for (const day of Object.keys(DAY_NAMES)) reply[day] = attending && field(g, day).checked;
+      reply.dish = (reply.saturday && chosen(g, 'dish')) || '';
+      reply.dietary = attending ? field(g, 'dietary').value.trim() : '';
+      return reply;
+    }),
+  });
+
+  function thank(reply) {
+    const thanks = document.querySelector('.thanks');
+    const heading = document.createElement('h2');
+    heading.textContent = 'Thank you! We have your reply.';
+    const list = document.createElement('ul');
+    for (const g of reply.guests) {
+      const item = document.createElement('li');
+      const days = Object.keys(DAY_NAMES).filter((day) => g[day]).map((day) => DAY_NAMES[day]).join(', ');
+      item.textContent = `${g.name}: ${g.attending ? days + (g.dish ? ` (${g.dish})` : '') : 'not coming'}`;
+      list.append(item);
+    }
+    const change = document.createElement('p');
+    change.textContent = 'Need to change something? Fill in the form again with the same email address, for everyone in your party, and we’ll use your newest reply.';
+    thanks.replaceChildren(heading, list, change);
+    form.hidden = true;
+    thanks.hidden = false;
+    thanks.focus();
+  }
+
+  form.addEventListener('input', refresh);
+  form.addEventListener('change', refresh);
+  window.addEventListener('pageshow', refresh); // the browser may restore earlier answers after Back
+  refresh();
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!form.dataset.endpoint) { note.textContent = 'Online RSVPs aren’t open yet, so this reply was not sent. Please check back soon.'; return; }
+    const send = form.querySelector('[type="submit"]');
+    const reply = answers();
+    send.disabled = true;
+    note.textContent = 'Sending…';
+    try {
+      // A plain-text body: Google's web app can't answer the extra check browsers make before sending JSON
+      const response = await fetch(form.dataset.endpoint, { method: 'POST', body: JSON.stringify(reply) });
+      if (!(await response.json()).ok) throw new Error('not saved');
+      note.textContent = '';
+      thank(reply);
+    } catch (err) {
+      note.textContent = 'Something went wrong and we may not have your reply. Please try again in a moment; sending twice is fine.';
+    } finally {
+      send.disabled = false;
+    }
+  });
+}
