@@ -8,7 +8,7 @@ document.documentElement.style.setProperty('--grain', GRAIN);
 
 // ---- Artwork: <div class="cut" data-mandala="2"> or <div class="cut" data-window="flower" data-photo="glass"> ----
 const PHOTOS = {
-  glass: { src: 'stained-glass-wall.jpg', aspect: 1125 / 2000, fx: 0.4998, fy: 0.4636, spread: 3.04 },  // data-zoom = 8 tiles' width; the wall is 24 wide
+  glass: { src: 'stained-glass-wall.webp', aspect: 1125 / 2000, fx: 0.4999, fy: 0.4631, spread: 3.04 },  // data-zoom = 8 tiles' width; the wall is 24 wide
   ceiling: { src: 'ceiling.jpg', aspect: 4032 / 3024, fx: 1468 / 3024, fy: 1992 / 4032 },
 };
 for (const cut of document.querySelectorAll('[data-mandala]')) cut.innerHTML = mandala(Number(cut.dataset.mandala));

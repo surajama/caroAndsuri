@@ -97,6 +97,7 @@
       word-spacing: 0.16em;
       -webkit-text-stroke: 0.5px #fff; /* its hairlines vanish over the pale glass */
       text-shadow: 0 0 3px rgba(45, 20, 5, 0.9), 0 1px 8px rgba(45, 20, 5, 0.85), 0 0 22px rgba(45, 20, 5, 0.8);
+      z-index: 2; /* above the waiting invitation */
       opacity: 0;
       pointer-events: none;
       transition: opacity 1.2s ease;
@@ -623,9 +624,39 @@
       document.body.appendChild(hint);
       let ready = false;
       setTimeout(() => { ready = true; hint.classList.add('shown'); }, (END + 0.4) * 1000);
-      // Only the words fade here. invitation.html#open starts as an exact copy of this page (same wall, same
-      // flower, same place) and carries on from there, so guests never see one page change to the other.
-      let leaving = false;
+      // The invitation waits in a frame over this page from the moment the logo is complete, showing nothing yet
+      // but the same flower in the same place. A tap sets it moving, so there is no page to load and nothing to
+      // blink. It calls invitationReady once it is painted, handing over the function that starts it.
+      let leaving = false, faded = false, start = null, opened = false, lastResort;
+      const frame = document.createElement('iframe');
+      frame.title = 'Our invitation';
+      frame.inert = true;
+      frame.style.cssText = 'position: absolute; inset: 0; width: 100%; height: 100%; border: 0; z-index: 1; pointer-events: none';
+      frame.src = 'invitation.html#open';
+      setTimeout(() => document.body.append(frame), END * 1000);
+      const begin = () => {
+        if (opened || !faded || !start) return;
+        opened = true;
+        clearTimeout(lastResort);
+        frame.inert = false;
+        frame.style.pointerEvents = 'auto';
+        svg.style.visibility = 'hidden';  // the invitation's own flower takes over
+        // Safari tints its toolbars to match this page's own colour. It misses CSS transitions here and takes
+        // a new colour only every half second or so: step it along, leaving the last step for invitationOpen.
+        const light = [138, 93, 59], dark = [46, 32, 22], begun = performance.now();
+        const darken = setInterval(() => {
+          const t = Math.min(1, (performance.now() - begun) / 1050);
+          document.body.style.backgroundColor = `rgb(${light.map((c, i) => Math.round(c + (dark[i] - c) * t * t * (3 - 2 * t)))})`;
+          if (t === 1) clearInterval(darken);
+        }, 50);
+        history.pushState(null, '', 'invitation.html');  // the address, refresh and Back all behave like a page of its own
+        document.title = frame.contentDocument.title;
+        frame.contentWindow.focus();
+        start();
+      };
+      window.invitationReady = (go) => { start = go; begin(); };
+      window.invitationOpen = () => { document.body.style.background = frame.style.background = '#2a1d14'; };
+      addEventListener('popstate', () => location.reload());
       const open = () => {
         if (!ready || leaving) return;
         leaving = true;
@@ -634,15 +665,17 @@
         hint.offsetWidth;  // take that in before starting the fade
         hint.style.transition = 'opacity 320ms ease';
         hint.style.opacity = 0;
-        setTimeout(() => { location.href = 'invitation.html#open'; }, 330);
+        setTimeout(() => { faded = true; begin(); }, 330);
+        // If the waiting invitation never reports in, go to it the ordinary way.
+        lastResort = setTimeout(() => { location.href = 'invitation.html#open'; }, 5000);
       };
       document.addEventListener('click', open);
       // Phones may keep this page frozen as it was left; coming back must bring the words back too.
-      addEventListener('pageshow', () => { hint.style.cssText = ''; leaving = false; });
-      // Fetch the invitation while the logo plays, so it is there the moment it is opened.
+      addEventListener('pageshow', () => { if (!opened) { hint.style.cssText = ''; leaving = faded = false; } });
+      // Fetch the invitation's pictures while the logo plays.
       addEventListener('load', () => {
         for (const page of ['invitation.html', 'invite-art.js']) fetch(page).catch(() => {});
-        for (const src of ['mehendi-pattern.png', 'lily-border.png', 'ceiling.jpg', 'logo.svg']) new Image().src = src;
+        for (const src of ['stained-glass-wall-soft.webp', 'mehendi-pattern.png', 'lily-border.png', 'ceiling.jpg', 'logo.svg']) new Image().src = src;
       });
       document.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') open(); });
     }

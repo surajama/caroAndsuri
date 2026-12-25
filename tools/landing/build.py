@@ -15,9 +15,9 @@ ROOT = HERE.parent.parent
 
 # Photo backgrounds. scale = image width in logo widths; aspect = height / width; cx, cy = the point of
 # the image (as fractions) that sits under the flower's centre.
-GLASS_WALL = json.dumps({  # 24x13 tile wall, 83.17 x 86.2px a tile; centre = where columns 12|13 and rows 6|7 meet
-    'image': "url('stained-glass-wall.jpg')", 'colour': '#8a5d3b', 'repeat': 'repeat',
-    'scale': '6.268', 'aspect': str(1125 / 2000), 'cx': '0.4998', 'cy': '0.4636'})
+GLASS_WALL = json.dumps({  # 24x13 tile wall, tiles 1.036x as tall as wide; centre = where columns 12|13 and rows 6|7 meet
+    'image': "url('stained-glass-wall.webp')", 'colour': '#8a5d3b', 'repeat': 'repeat',
+    'scale': '6.268', 'aspect': str(1125 / 2000), 'cx': '0.4999', 'cy': '0.4631'})
 CEILING = json.dumps({  # whole venue ceiling photo; centre = its twelve-pointed star (found by 12-fold symmetry).
     # Like Caroline's mockup: the flower spans ~0.435 of the photo's width, and the logo is capped at 37% of the
     # screen height so the photo's full height shows; wider screens get the mockup's cream either side.
