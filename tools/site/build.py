@@ -5,7 +5,6 @@ Usage (from the repo root):  python3 tools/site/build.py
 Words live in content.py; the look lives in site.css; the menu's behaviour and artwork in site.js and
 invite-art.js. Edit those, not the generated .html files.
 """
-import json
 from html import escape
 from pathlib import Path
 from urllib.parse import quote
@@ -57,6 +56,8 @@ def menu(current):
 
 
 def page(slug, title, body, body_class='', on_top='cream'):
+    # the home page already has the names, large, in the middle
+    wordmark = '' if slug == 'home' else '<a class="wordmark" href="home.html">Caro &amp; Suri</a>'
     html = f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -66,12 +67,12 @@ def page(slug, title, body, body_class='', on_top='cream'):
   <link rel="icon" href="logo.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;1,400;1,500&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="fonts/fonts.css">
   <link rel="stylesheet" href="site.css">
 </head>
 <body class="paper {body_class}" style="--on-top: var(--{on_top})">
-  <a class="wordmark" href="home.html">Caro &amp; Suri</a>
+  {wordmark}
   <nav class="logo-menu" aria-label="Pages">
     <button type="button" class="logo-button" aria-expanded="false" aria-controls="menu-panel">
       <img src="logo.svg" alt="" width="68" height="68"><span class="logo-word">Menu</span>
@@ -257,17 +258,14 @@ def rsvp():
     """One block of questions per guest, cloned from the template by site.js as the party grows."""
     if RSVP_ENDPOINT and not DISHES:
         raise SystemExit('Add the real choices to DISHES in content.py before connecting the RSVP form.')
-    days = ''.join(f'<label class="choice"><input type="checkbox" data-field="{d["name"].lower()}"> <span>{d["name"]}, {d["date"].split(",")[0]}: {names(d)}</span></label>'
-                   for d in DAYS)
     dishes = DISHES or [dict(name=f'Dish {n}', note='to be confirmed') for n in (1, 2, 3)]
     plates = ''.join(f'<label class="choice"><input type="radio" data-field="dish" value="{escape(d["name"])}" required> '
                      f'<span>{escape(d["name"])}{f" <em>{escape(d["note"])}</em>" if d["note"] else ""}</span></label>' for d in dishes)
     sizes = '<option value="1">Just me</option>' + ''.join(f'<option value="{n}">{n} people, including me</option>' for n in range(2, MAX_PARTY + 1))
-    day_names = json.dumps({d['name'].lower(): d['name'] for d in DAYS})
     page('rsvp', 'RSVP', masthead('RSVP', 'brown', 'cream', 'flower') + f'''
     <div class="body wrap">
       <p class="lede">Please reply by {RSVP_BY}.</p>
-      <form class="rsvp-form" data-endpoint="{RSVP_ENDPOINT or ''}" data-days="{escape(day_names)}">
+      <form class="rsvp-form" data-endpoint="{RSVP_ENDPOINT or ''}">
         <label>Your email<input type="email" name="email" autocomplete="email" maxlength="200" required></label>
         <label>Who are you replying for?<select name="size">{sizes}</select></label>
         <div class="guests"></div>
@@ -284,8 +282,7 @@ def rsvp():
           <fieldset><legend>Will <span class="who"></span> be joining us?</legend>
             <label class="choice"><input type="radio" data-field="attending" value="yes" required> <span>Yes</span></label>
             <label class="choice"><input type="radio" data-field="attending" value="no"> <span>Sorry, not this time</span></label></fieldset>
-          <fieldset data-when="attending" hidden disabled><legend>Which days?</legend>{days}</fieldset>
-          <fieldset data-when="saturday" hidden disabled><legend>Dinner at Saturday’s reception</legend>{plates}</fieldset>
+          <fieldset data-when="attending" hidden disabled><legend>Dinner at Saturday’s reception</legend>{plates}</fieldset>
           <fieldset data-when="attending" hidden disabled><label>Dietary requirements or allergies<textarea data-field="dietary" rows="2" maxlength="500"></textarea></label></fieldset>
         </fieldset>
       </template>

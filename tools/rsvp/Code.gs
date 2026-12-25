@@ -4,7 +4,7 @@
  *
  * @OnlyCurrentDoc
  */
-const HEADERS = ['Received', 'Status', 'Guest', 'Coming?', 'Friday', 'Saturday', 'Sunday', 'Saturday dish',
+const HEADERS = ['Received', 'Status', 'Guest', 'Coming?', 'Saturday dish',
   'Dietary needs or allergies', 'Replied by (email)', 'People in party', 'Song request'];
 const MAX_PARTY = 12;
 
@@ -43,11 +43,11 @@ function check(reply) {
     const attending = g.attending === true;
     const guest = {
       name: text(g.name, 120), attending,
-      friday: attending && g.friday === true, saturday: attending && g.saturday === true, sunday: attending && g.sunday === true,
-      dish: attending && g.saturday === true ? text(g.dish, 120) : '',
+      dish: attending ? text(g.dish, 120) : '',
       dietary: attending ? text(g.dietary, 500) : '',
     };
     if (!guest.name) throw new Error('Guest without a name');
+    if (attending && !guest.dish) throw new Error('Guest without a Saturday dish');
     return guest;
   });
   return { email, song: text(reply.song, 200), guests };
@@ -59,14 +59,14 @@ function save(reply) {
   // The leading ' makes Sheets keep a guest's words as plain text, never as a formula, number or date
   const plain = (value) => (value ? "'" + value : '');
   const before = sheet.getLastRow();
-  const rows = reply.guests.map((g, i) => [new Date(), 'Current', plain(g.name), yes(g.attending), yes(g.friday), yes(g.saturday),
-    yes(g.sunday), plain(g.dish), plain(g.dietary), plain(reply.email), i === 0 ? reply.guests.length : '', i === 0 ? plain(reply.song) : '']);
+  const rows = reply.guests.map((g, i) => [new Date(), 'Current', plain(g.name), yes(g.attending),
+    plain(g.dish), plain(g.dietary), plain(reply.email), i === 0 ? reply.guests.length : '', i === 0 ? plain(reply.song) : '']);
   sheet.getRange(before + 1, 1, rows.length, HEADERS.length).setValues(rows);
   // An earlier reply from the same email is kept, but no longer counted
   if (before > 1) {
     const old = sheet.getRange(2, 1, before - 1, HEADERS.length).getValues();
     old.forEach((row, i) => {
-      if (row[1] === 'Current' && String(row[9]).toLowerCase() === reply.email) sheet.getRange(i + 2, 2).setValue('Replaced');
+      if (row[1] === 'Current' && String(row[6]).toLowerCase() === reply.email) sheet.getRange(i + 2, 2).setValue('Replaced');
     });
   }
 }
@@ -81,15 +81,14 @@ function repliesSheet() {
   sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold').setBackground('#d7cfbe');
   sheet.setFrozenRows(1);
   sheet.getRange('A:A').setNumberFormat('d mmm yyyy, h:mm am/pm');
-  sheet.setColumnWidth(1, 160).setColumnWidth(3, 180).setColumnWidth(8, 180).setColumnWidth(9, 260).setColumnWidth(10, 220).setColumnWidth(12, 220);
+  sheet.setColumnWidth(1, 160).setColumnWidth(3, 180).setColumnWidth(5, 180).setColumnWidth(6, 260).setColumnWidth(7, 220).setColumnWidth(9, 220);
 
   const totals = book.insertSheet('Totals');
   const count = (column, value) => `=COUNTIFS(Replies!B:B,"Current",Replies!${column}:${column},"${value}")`;
-  totals.getRange(1, 1, 5, 2).setValues([
-    ['People coming', count('D', 'Yes')], ['People not coming', count('D', 'No')],
-    ['Friday', count('E', 'Yes')], ['Saturday', count('F', 'Yes')], ['Sunday', count('G', 'Yes')]]);
-  totals.getRange('A7').setFormula(`=IFERROR(QUERY(Replies!A:L,"select H, count(C) where B='Current' and H<>'' group by H label H 'Saturday dish', count(C) 'Plates'",1),"No dishes chosen yet")`);
-  totals.getRange('D1').setFormula(`=IFERROR(QUERY(Replies!A:L,"select C, H, I where B='Current' and I<>'' label C 'Guest', H 'Saturday dish', I 'Dietary needs or allergies'",1),"No dietary needs yet")`);
+  totals.getRange(1, 1, 2, 2).setValues([
+    ['People coming', count('D', 'Yes')], ['People not coming', count('D', 'No')]]);
+  totals.getRange('A4').setFormula(`=IFERROR(QUERY(Replies!A:I,"select E, count(C) where B='Current' and E<>'' group by E label E 'Saturday dish', count(C) 'Plates'",1),"No dishes chosen yet")`);
+  totals.getRange('D1').setFormula(`=IFERROR(QUERY(Replies!A:I,"select C, E, F where B='Current' and F<>'' label C 'Guest', E 'Saturday dish', F 'Dietary needs or allergies'",1),"No dietary needs yet")`);
   totals.getRange('A:A').setFontWeight('bold');
   totals.setColumnWidth(1, 200).setColumnWidth(4, 180).setColumnWidth(5, 180).setColumnWidth(6, 320);
   return sheet;

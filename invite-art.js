@@ -13,7 +13,7 @@ const SWATCH = { olive: '#858248', lilac: '#937C91', blue: '#8494A1', cream: '#D
 const SHEETS = [
   { event: null, paper: SWATCH.lilac, ink: SWATCH.cream, accent: SWATCH.cream, window: 'flower' },
   // Printed all over with Caroline's Mughal floral trellis (recoloured) instead of the border and sprigs.
-  { event: 'Mehendi', venue: 'Faena River Club',
+  { event: 'Mehendi & Welcome Party', venue: 'Faena River Club',
     paper: SWATCH.burgundy, ink: SWATCH.cream, accent: SWATCH.cream, window: 'mehendiFrame', pattern: 'trellis' },
   // Two flowering sprigs, little pixel crosses and a column of diamonds, placed as on the Mehendi reference card.
   { event: 'Wedding Ceremony', venue: 'Casa de Pilatos', paper: SWATCH.cream, ink: SWATCH.olive, accent: SWATCH.olive, window: 'gardenOctagon',
@@ -283,7 +283,7 @@ function wordPanels(page, fill, edge, aroundWindow) {
   const panel = `fill="${fill}" stroke="${edge}" stroke-width="2.5"`;
   let s = aroundWindow ? `<path d="${toPath(outline(page.window, 26))}" ${panel}/>` : '';
   const titleY = 185 - 30, venueY = H - 215 - 22;
-  const titleWidth = Math.max(400, 120 + page.event.length * 30);
+  const titleWidth = Math.max(400, 100 + page.event.length * 28);
   s += `<rect x="${500 - titleWidth / 2}" y="${titleY}" width="${titleWidth}" height="106" rx="53" ${panel}/>`;
   if (page.venue) {
     const width = 60 + page.venue.length * 20;

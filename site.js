@@ -43,12 +43,11 @@ menu.addEventListener('focusout', (e) => { if (e.relatedTarget && !menu.contains
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen()) { setMenu(false); button.focus(); } });
 
 // ---- RSVP form ----
-// One block of questions per guest. Later questions appear only when they apply: the days once a guest is
-// coming, and the dinner choice once they've ticked Saturday. A hidden block is also disabled, so it is
-// neither required nor sent, but it keeps its answers in case the guest changes their mind.
+// One block of questions per guest. The Saturday dinner choice and dietary needs appear once a guest is coming
+// (everyone who comes is assumed to join all three days). A hidden block is also disabled, so it is neither
+// required nor sent, but it keeps its answers in case the guest changes their mind.
 const form = document.querySelector('.rsvp-form');
 if (form) {
-  const DAY_NAMES = JSON.parse(form.dataset.days);
   const { email, size, song, website } = form.elements;
   const guests = form.querySelector('.guests');
   const note = form.querySelector('.form-note');
@@ -73,10 +72,7 @@ if (form) {
       guest.querySelector('legend').textContent = i === 0 ? 'About you' : name || `Guest ${i + 1}`;
       guest.querySelector('.who').textContent = i === 0 ? 'you' : name || 'this guest';
       const coming = chosen(guest, 'attending') === 'yes';
-      const when = { attending: coming, saturday: coming && field(guest, 'saturday').checked };
-      for (const block of guest.querySelectorAll('[data-when]')) toggle(block, when[block.dataset.when]);
-      const anyDay = Object.keys(DAY_NAMES).some((day) => field(guest, day).checked);
-      field(guest, Object.keys(DAY_NAMES)[0]).setCustomValidity(coming && !anyDay ? 'Please tick at least one day.' : '');
+      for (const block of guest.querySelectorAll('[data-when]')) toggle(block, coming);
     });
     toggle(form.querySelector('.song'), [...guests.children].some((g) => !g.disabled && chosen(g, 'attending') === 'yes'));
   }
@@ -87,11 +83,11 @@ if (form) {
     song: song.matches(':disabled') ? '' : song.value.trim(),
     guests: [...guests.children].filter((g) => !g.disabled).map((g) => {
       const attending = chosen(g, 'attending') === 'yes';
-      const reply = { name: field(g, 'name').value.trim(), attending };
-      for (const day of Object.keys(DAY_NAMES)) reply[day] = attending && field(g, day).checked;
-      reply.dish = (reply.saturday && chosen(g, 'dish')) || '';
-      reply.dietary = attending ? field(g, 'dietary').value.trim() : '';
-      return reply;
+      return {
+        name: field(g, 'name').value.trim(), attending,
+        dish: (attending && chosen(g, 'dish')) || '',
+        dietary: attending ? field(g, 'dietary').value.trim() : '',
+      };
     }),
   });
 
@@ -102,8 +98,7 @@ if (form) {
     const list = document.createElement('ul');
     for (const g of reply.guests) {
       const item = document.createElement('li');
-      const days = Object.keys(DAY_NAMES).filter((day) => g[day]).map((day) => DAY_NAMES[day]).join(', ');
-      item.textContent = `${g.name}: ${g.attending ? days + (g.dish ? ` (${g.dish})` : '') : 'not coming'}`;
+      item.textContent = `${g.name}: ${g.attending ? `coming, ${g.dish} on Saturday` : 'not coming'}`;
       list.append(item);
     }
     const change = document.createElement('p');

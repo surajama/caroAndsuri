@@ -1,7 +1,7 @@
 # RSVP replies → Google Sheet
 
 `Code.gs` lives inside the "Wedding RSVPs" Google Sheet. The website's form sends each reply to it, and it adds one row
-per guest. On the first reply it creates the **Replies** tab and a **Totals** tab (headcounts per day, plates per dish,
+per guest. On the first reply it creates the **Replies** tab and a **Totals** tab (who is coming, plates per dish,
 dietary needs). If the same email replies again, the older rows stay but are marked "Replaced" and aren't counted.
 
 ## Switching it on (once, by the sheet's owner)

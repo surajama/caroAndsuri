@@ -22,11 +22,11 @@ body {
   flex-direction: column;
   background-color: var(--cream);
   color: var(--brown);
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: clamp(1.2rem, 1.1rem + 0.35vw, 1.36rem);
-  font-weight: 500;
+  font-family: var(--text);
+  font-size: clamp(0.97rem, 0.93rem + 0.17vw, 1.06rem);
+  font-weight: 400;
   font-variant-numeric: lining-nums;
-  line-height: 1.5;
+  line-height: 1.65;
   overflow-x: hidden;
 }
 
@@ -42,10 +42,10 @@ a:hover { text-decoration-thickness: 2px; }
 h1, h2 { font-family: var(--caps); font-weight: 600; letter-spacing: 0; word-spacing: 0.16em; text-transform: uppercase; line-height: 1.12; text-wrap: balance; }
 h1 { font-size: clamp(2rem, 1.05rem + 5.4vw, 4.9rem); }
 h2 { font-size: clamp(2rem, 1.55rem + 1.9vw, 3.15rem); }
-h3 { font-size: 1.3em; font-weight: 600; line-height: 1.25; }
+h3 { font-size: 1.16em; font-weight: 600; line-height: 1.25; }
 p { max-width: 62ch; text-wrap: pretty; }
 
-.theme { font-size: 1.45em; font-style: italic; line-height: 1.25; }
+.theme { font-size: 1.25em; font-style: italic; line-height: 1.25; }
 
 /* Wording we are still waiting for */
 .tbc { font-style: italic; opacity: 0.72; }
@@ -121,9 +121,9 @@ p { max-width: 62ch; text-wrap: pretty; }
   padding: 0 0.6em 0.1em;
   border-radius: 99px;
   background: var(--cream);
-  font-size: 0.92rem;
+  font-size: 0.72rem;
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.7;
   box-shadow: 0 1px 3px rgba(20, 10, 5, 0.35);
   transition: opacity 0.2s;
 }
@@ -156,9 +156,9 @@ p { max-width: 62ch; text-wrap: pretty; }
 }
 
 .menu-panel ul { list-style: none; padding: 0; }
-.menu-panel a { display: block; padding: 0.24em 0; font-size: 1.18em; font-weight: 600; line-height: 1.3; text-decoration: none; }
+.menu-panel a { display: block; padding: 0.24em 0; font-size: 1.02em; font-weight: 500; line-height: 1.4; text-decoration: none; }
 .menu-panel ul ul { padding-left: 1.1em; margin-bottom: 0.3em; }
-.menu-panel ul ul a { font-size: 1em; font-weight: 500; padding: 0.2em 0; }
+.menu-panel ul ul a { font-size: 0.88em; font-weight: 400; padding: 0.24em 0; }
 .menu-panel a:hover { text-decoration: underline; }
 .menu-panel a[aria-current='page'] { color: var(--burgundy); text-decoration: underline; }
 
@@ -168,7 +168,7 @@ p { max-width: 62ch; text-wrap: pretty; }
 .masthead .cut { flex: none; width: clamp(120px, 20vw, 210px); }
 
 .body { padding-block: clamp(44px, 6vw, 80px); }
-.lede { font-size: 1.22em; line-height: 1.4; margin-bottom: 1.6em; max-width: 44ch; }
+.lede { font-size: 1.16em; line-height: 1.55; margin-bottom: 1.6em; max-width: 44ch; }
 .body h2 { margin: 2em 0 0.7em; color: var(--burgundy); }
 .body h2:first-child { margin-top: 0; }
 .body p + p { margin-top: 0.8em; }
@@ -193,7 +193,7 @@ p { max-width: 62ch; text-wrap: pretty; }
 }
 .hero .cut { width: min(76vw, 50svh); }
 .hero h1 { font-size: clamp(3rem, 1.6rem + 6vw, 6rem); }
-.hero p { color: var(--brown); font-size: 1.25em; font-weight: 600; line-height: 1.35; }
+.hero p { color: var(--brown); font-size: 1.12em; font-weight: 500; line-height: 1.55; }
 
 .days { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(18px, 3vw, 36px); list-style: none; padding: 0; margin-top: 44px; }
 .day-card {
@@ -212,14 +212,14 @@ p { max-width: 62ch; text-wrap: pretty; }
 }
 .day-card:hover { transform: translateY(-6px); }
 .day-card .cut { width: min(60%, 180px); margin-inline: auto; padding-block: 26px; }
-.day-card h3 { font-size: 1.45em; }
-.day-card span { display: block; color: var(--read); font-weight: 600; line-height: 1.35; }
-.day-card .date, .day-card .venue { font-weight: 500; }
+.day-card h3 { font-size: 1.25em; }
+.day-card span { display: block; color: var(--read); font-weight: 500; line-height: 1.45; }
+.day-card .date, .day-card .venue { font-size: 0.92em; font-weight: 400; }
 .day-card .venue { margin-top: 0.4em; }
-.day-card em { display: block; color: var(--read); margin-bottom: 0.5em; font-size: 1.2em; font-weight: 600; line-height: 1.25; }
+.day-card em { display: block; color: var(--read); margin-bottom: 0.5em; font-size: 1.05em; font-weight: 500; line-height: 1.35; }
 
 .rsvp-band { background-color: var(--brown); color: var(--cream); text-align: center; padding: clamp(56px, 8vw, 96px) var(--gutter); }
-.rsvp-band h2 { font-family: inherit; font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.3rem); text-transform: none; letter-spacing: 0.03em; word-spacing: 0; margin-bottom: 0.9em; }
+.rsvp-band h2 { font-family: inherit; font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.75rem); font-weight: 500; text-transform: none; word-spacing: 0; margin-bottom: 0.9em; }
 
 /* ---------- Schedule overview ---------- */
 .day-row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 9fr); background-color: var(--paper); color: var(--ink); box-shadow: var(--shadow); }
@@ -244,16 +244,16 @@ p { max-width: 62ch; text-wrap: pretty; }
 .day-top h1 { margin-top: 0.6em; }
 .day-top .theme { margin-top: 0.5em; } /* clears the loop under SA in Saturday */
 .day-facts { display: flex; flex-wrap: wrap; gap: 18px clamp(32px, 6vw, 76px); margin-top: 26px; }
-.day-facts dt { font-weight: 600; opacity: 0.8; }
-.day-facts dd { font-size: 1.12em; font-weight: 600; line-height: 1.35; }
-.day-facts dd a, .day-facts dd .tbc { font-size: 0.88em; font-weight: 500; }
+.day-facts dt { font-size: 0.88em; opacity: 0.8; }
+.day-facts dd { font-weight: 500; line-height: 1.5; }
+.day-facts dd a, .day-facts dd .tbc { font-size: 0.9em; font-weight: 400; }
 
 .event { position: relative; isolation: isolate; padding-block: clamp(64px, 8vw, 112px); background-color: var(--paper); color: var(--ink); }
 .event .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 84px); align-items: start; }
 .event-title { position: sticky; top: 40px; display: flex; flex-direction: column; align-items: center; gap: 26px; text-align: center; }
 .event-title .cut { width: min(300px, 62vw); }
 
-.event-title .where { color: var(--read); font-family: var(--caps); letter-spacing: 0; word-spacing: 0.2em; text-transform: uppercase; font-size: 1.35em; line-height: 1.2; -webkit-text-stroke: 0.02em; /* a touch heavier: Zaslia is very fine at small sizes */ font-weight: 600; }
+.event-title .where { color: var(--read); font-family: var(--caps); letter-spacing: 0; word-spacing: 0.2em; text-transform: uppercase; font-size: 1.65em; line-height: 1.2; -webkit-text-stroke: 0.02em; /* a touch heavier: Zaslia is very fine at small sizes */ font-weight: 600; }
 
 .details { background-color: var(--cream); color: var(--brown); padding: clamp(26px, 4vw, 44px); box-shadow: var(--shadow); }
 .details dl { margin-top: 1.1em; }
@@ -290,7 +290,7 @@ p { max-width: 62ch; text-wrap: pretty; }
 /* ---------- FAQ ---------- */
 .faq details { border-top: 1px solid rgba(45, 32, 17, 0.32); max-width: 780px; }
 .faq details:last-of-type { border-bottom: 1px solid rgba(45, 32, 17, 0.32); }
-.faq summary { padding: 16px 40px 16px 0; font-size: 1.18em; font-weight: 600; line-height: 1.3; cursor: pointer; list-style: none; position: relative; }
+.faq summary { padding: 16px 40px 16px 0; font-size: 1.04em; font-weight: 500; line-height: 1.4; cursor: pointer; list-style: none; position: relative; }
 .faq summary::-webkit-details-marker { display: none; }
 .faq summary::after { content: '+'; position: absolute; right: 6px; top: 11px; font-size: 1.35em; font-weight: 400; }
 .faq details[open] summary::after { content: '\2212'; }
@@ -327,7 +327,7 @@ form input:not([type='checkbox'], [type='radio']), form select, textarea {
   color: var(--brown);
   font: inherit;
 }
-.choice { display: flex; align-items: baseline; gap: 12px; padding: 7px 0; font-weight: 500; }
+.choice { display: flex; align-items: baseline; gap: 12px; padding: 7px 0; font-weight: 400; }
 .choice input { flex: none; width: 1.05em; height: 1.05em; accent-color: var(--lilac); transform: translateY(0.12em); }
 form select {
   appearance: none;
@@ -337,10 +337,10 @@ form select {
 .choice em { opacity: 0.8; }
 .guests { display: grid; gap: 28px; }
 .guest { display: grid; gap: 22px; padding: 4px clamp(18px, 3vw, 30px) 28px; border: 1px solid rgba(215, 207, 190, 0.5); }
-.guest > legend { margin: 0 0 0 -8px; padding: 0 8px; font-size: 1.4em; }
+.guest > legend { margin: 0 0 0 -8px; padding: 0 8px; font-size: 1.2em; }
 .trap { position: absolute; left: -9999px; }
 .thanks { outline: 0; }
-.thanks ul { padding-left: 1.1em; margin-bottom: 1.4em; font-size: 1.12em; }
+.thanks ul { padding-left: 1.1em; margin-bottom: 1.4em; }
 form .button { justify-self: start; }
 form .button:disabled { opacity: 0.5; cursor: progress; }
 form .button:hover { background: var(--cream); color: var(--brown); border-color: var(--cream); }

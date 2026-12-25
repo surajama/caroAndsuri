@@ -16,7 +16,7 @@ DISHES = []
 # key: look (matches the invitation card); card: which invitation card, 0 = cover
 EVENTS = {
     'mehendi': dict(
-        name='Mehendi', card=1, paper='burgundy', ink='cream',
+        name='Mehendi & Welcome Party', card=1, paper='burgundy', ink='cream',
         venue='Faena River Club', maps='Faena River Club Sevilla',
         about='The celebrations begin with henna. At a mehendi, intricate patterns are painted onto the hands (and '
               'feet, if you like), with music and good company while they dry. Guests are welcome to have some too.',
@@ -90,7 +90,7 @@ FAQ = [
     ('What should I wear?', 'Friday is all-white and beige semi-casual, Saturday is black tie optional, and Sunday is colourful '
                             'Indian attire. There’s more on each day’s page in the <a href="schedule.html">schedule</a>.'),
     ('I’ve never been to an Indian wedding. What should I expect?',
-     'Colour, music, food and a lot of dancing. The <a href="schedule-friday.html">mehendi</a> and '
+     'Colour, music, food and a lot of dancing. The <a href="schedule-friday.html">Mehendi &amp; Welcome Party</a> and '
      '<a href="schedule-sunday.html">pheras</a> pages explain what happens at each. You don’t need to know anything beforehand.'),
     ('Can I wear Indian clothes if I’m not Indian?', 'Yes, please do! Sunday’s dress code is colourful Indian attire.'),
     ('How do I get between the venues?', None),

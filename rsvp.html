@@ -7,7 +7,7 @@
   <link rel="icon" href="logo.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;1,400;1,500&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="fonts/fonts.css">
   <link rel="stylesheet" href="site.css">
 </head>
@@ -17,7 +17,7 @@
     <button type="button" class="logo-button" aria-expanded="false" aria-controls="menu-panel">
       <img src="logo.svg" alt="" width="68" height="68"><span class="logo-word">Menu</span>
     </button>
-    <div class="menu-panel paper" id="menu-panel"><ul><li><a href="home.html">Home</a></li><li><a href="schedule.html">Schedule</a><ul><li><a href="schedule-friday.html">Friday: Mehendi</a></li><li><a href="schedule-saturday.html">Saturday: Wedding Ceremony and Reception</a></li><li><a href="schedule-sunday.html">Sunday: Pheras, Reception &amp; Sangeet</a></li></ul></li><li><a href="travel.html">Travel &amp; Accommodations</a></li><li><a href="guide.html">Guide to Sevilla</a></li><li><a href="story.html">Our Story</a></li><li><a href="photos.html">Engagement Photos</a></li><li><a href="faq.html">FAQ</a></li><li><a href="rsvp.html" aria-current="page">RSVP</a></li></ul></div>
+    <div class="menu-panel paper" id="menu-panel"><ul><li><a href="home.html">Home</a></li><li><a href="schedule.html">Schedule</a><ul><li><a href="schedule-friday.html">Friday: Mehendi &amp; Welcome Party</a></li><li><a href="schedule-saturday.html">Saturday: Wedding Ceremony and Reception</a></li><li><a href="schedule-sunday.html">Sunday: Pheras, Reception &amp; Sangeet</a></li></ul></li><li><a href="travel.html">Travel &amp; Accommodations</a></li><li><a href="guide.html">Guide to Sevilla</a></li><li><a href="story.html">Our Story</a></li><li><a href="photos.html">Engagement Photos</a></li><li><a href="faq.html">FAQ</a></li><li><a href="rsvp.html" aria-current="page">RSVP</a></li></ul></div>
   </nav>
   <main>
     <header class="masthead paper" style="--paper: var(--brown); --ink: var(--cream); --read: var(--cream)">
@@ -25,7 +25,7 @@
     </header>
     <div class="body wrap">
       <p class="lede">Please reply by January 31, 2027.</p>
-      <form class="rsvp-form" data-endpoint="" data-days="{&quot;friday&quot;: &quot;Friday&quot;, &quot;saturday&quot;: &quot;Saturday&quot;, &quot;sunday&quot;: &quot;Sunday&quot;}">
+      <form class="rsvp-form" data-endpoint="">
         <label>Your email<input type="email" name="email" autocomplete="email" maxlength="200" required></label>
         <label>Who are you replying for?<select name="size"><option value="1">Just me</option><option value="2">2 people, including me</option><option value="3">3 people, including me</option><option value="4">4 people, including me</option><option value="5">5 people, including me</option><option value="6">6 people, including me</option><option value="7">7 people, including me</option><option value="8">8 people, including me</option><option value="9">9 people, including me</option><option value="10">10 people, including me</option><option value="11">11 people, including me</option><option value="12">12 people, including me</option></select></label>
         <div class="guests"></div>
@@ -42,8 +42,7 @@
           <fieldset><legend>Will <span class="who"></span> be joining us?</legend>
             <label class="choice"><input type="radio" data-field="attending" value="yes" required> <span>Yes</span></label>
             <label class="choice"><input type="radio" data-field="attending" value="no"> <span>Sorry, not this time</span></label></fieldset>
-          <fieldset data-when="attending" hidden disabled><legend>Which days?</legend><label class="choice"><input type="checkbox" data-field="friday"> <span>Friday, May 21: Mehendi</span></label><label class="choice"><input type="checkbox" data-field="saturday"> <span>Saturday, May 22: Wedding Ceremony and Reception</span></label><label class="choice"><input type="checkbox" data-field="sunday"> <span>Sunday, May 23: Pheras, Reception &amp; Sangeet</span></label></fieldset>
-          <fieldset data-when="saturday" hidden disabled><legend>Dinner at Saturday’s reception</legend><label class="choice"><input type="radio" data-field="dish" value="Dish 1" required> <span>Dish 1 <em>to be confirmed</em></span></label><label class="choice"><input type="radio" data-field="dish" value="Dish 2" required> <span>Dish 2 <em>to be confirmed</em></span></label><label class="choice"><input type="radio" data-field="dish" value="Dish 3" required> <span>Dish 3 <em>to be confirmed</em></span></label></fieldset>
+          <fieldset data-when="attending" hidden disabled><legend>Dinner at Saturday’s reception</legend><label class="choice"><input type="radio" data-field="dish" value="Dish 1" required> <span>Dish 1 <em>to be confirmed</em></span></label><label class="choice"><input type="radio" data-field="dish" value="Dish 2" required> <span>Dish 2 <em>to be confirmed</em></span></label><label class="choice"><input type="radio" data-field="dish" value="Dish 3" required> <span>Dish 3 <em>to be confirmed</em></span></label></fieldset>
           <fieldset data-when="attending" hidden disabled><label>Dietary requirements or allergies<textarea data-field="dietary" rows="2" maxlength="500"></textarea></label></fieldset>
         </fieldset>
       </template>

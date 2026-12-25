@@ -91,10 +91,10 @@
       bottom: max(5dvh, 24px);
       text-align: center;
       color: #fff;
-      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-family: 'Montserrat', 'Helvetica Neue', Arial, sans-serif;
       font-style: italic;
-      font-size: clamp(17px, 2.6dvh, 24px);
-      letter-spacing: 0.04em;
+      font-size: clamp(14px, 2.1dvh, 19px);
+      font-weight: 500;
       text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75), 0 0 2px rgba(0, 0, 0, 0.6);
       opacity: 0;
       pointer-events: none;
@@ -620,7 +620,7 @@
     const INVITE_LINK = false;
     if (INVITE_LINK) {
       document.head.insertAdjacentHTML('beforeend',
-        '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital@1&display=swap">');
+        '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">');
       const hint = document.createElement('div');
       hint.className = 'enter-hint';
       hint.textContent = 'Tap to open the invitation';
