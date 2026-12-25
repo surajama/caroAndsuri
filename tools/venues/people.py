@@ -1,9 +1,9 @@
-"""Caroline and Suraj as a few smooth lines, in the same style as Kulfi, to stand in the venue drawings.
+"""Caroline, Suraj and Ekta (his sister, who is marrying them) as a few smooth lines, in the same style as Kulfi, to stand in the venue drawings.
 
 Each figure has its feet at (0, 0) and is about 200 units tall, then scaled into place. Caroline's gown is made up on
 purpose: it is not her real dress.
 """
-from math import atan2, cos, hypot, pi, radians, sin
+from math import cos, hypot, pi, radians, sin
 
 from pen import flowing, mirrored, ring
 
@@ -33,6 +33,16 @@ class Placed:
         self.stroke(weight, *paths, *[mirrored(p) for p in paths])
 
 
+def curly(spots, bulge=1.0):
+    """A curly edge: a rounded bump between each spot and the next, bulging to the left of the way they run."""
+    out = []
+    for (ax, ay), (bx, by) in zip(spots, spots[1:]):
+        mx, my, half = (ax + bx) / 2, (ay + by) / 2, hypot(bx - ax, by - ay) / 2
+        ux, uy = (ax - mx) / half, (ay - my) / half
+        out += [(mx + half * (ux * cos(a) - uy * sin(a) * bulge), my + half * (uy * cos(a) + ux * sin(a) * bulge)) for a in (pi * k / 12 for k in range(13))]
+    return out
+
+
 def suraj(art, x, y, size):
     """Black tie, one hand in his pocket and a glass raised towards the middle of the drawing."""
     p = Placed(art, x, y, size)
@@ -60,12 +70,7 @@ def suraj(art, x, y, size):
     h.stroke('fine', 'M-3.6 10.6 C-1.6 12.8 1.6 12.8 3.6 10.6', 'M-1.2 2.6 C-.4 3.4 .6 3.4 1.4 2.6')
     h.both('fine', 'M-8 -1.8 C-6.8 .8 -3.6 .8 -2.4 -1.2', 'M-8.4 -6.6 C-6.8 -8.2 -4 -8.2 -2.4 -7')
     spots = [(-12.4, -7.4), (-14.2, -14.6), (-10.4, -21.4), (-3.6, -25), (4, -25), (10.6, -21.2), (14.2, -14.4), (12.4, -7.4)]
-    curls = []                                                                                     # a cloud of curls
-    for (ax, ay), (bx, by) in zip(spots, spots[1:]):
-        mx, my, half = (ax + bx) / 2, (ay + by) / 2, hypot(bx - ax, by - ay) / 2
-        way = atan2(ay - my, ax - mx)
-        curls += [(mx + half * cos(way + pi * k / 12), my + half * sin(way + pi * k / 12)) for k in range(13)]
-    h.solid('mid', curls + flowing('M11.6 -7 C10.6 -8.6 10.4 -11 9 -12.6 C6 -15 3.4 -13.6 1 -12.6 C-2 -14.8 -5.4 -14.8 -7.6 -12.6 C-10 -11.6 -10.6 -9 -11.6 -7'))
+    h.solid('mid', curly(spots) + flowing('M11.6 -7 C10.6 -8.6 10.4 -11 9 -12.6 C6 -15 3.4 -13.6 1 -12.6 C-2 -14.8 -5.4 -14.8 -7.6 -12.6 C-10 -11.6 -10.6 -9 -11.6 -7'))
     h.stroke('fine', 'M-8.4 -17.4 C-7 -20.6 -3 -20 -3.4 -17', 'M2 -21 C5 -22.6 7.6 -19.6 5.4 -17.6')
 
 
@@ -94,3 +99,38 @@ def caroline(art, x, y, size):
     h.both('fine', 'M-7.8 .4 C-6.6 3 -3.4 3 -2.2 1')
     h.stroke('fine', 'M-3 9.6 C-1.4 11.6 1.4 11.6 3 9.6', 'M-11.6 3 C-13.4 8 -11.6 12 -13 17')
     h.stroke('fine', 'M10.6 5 L10.8 7.4', ring(10.9, 9.2, 1.8, steps=14))
+
+
+def ekta(art, x, y, size):
+    """The officiant: a sari with a patterned border, long curls over one shoulder, and a small open book."""
+    p = Placed(art, x, y, size)
+    p.solid('mid', 'M-4 -162 C-3.6 -154 -4 -150 -8 -148 C-13 -146.4 -16 -145 -16 -138 L-9.4 -120 C-7.8 -115 -8 -111 -9.4 -106 L9.4 -106 C8 -111 7.8 -115 9.4 -120 '
+           'L16 -138 C16 -145 13 -146.4 8 -148 C4 -150 3.6 -154 4 -162')
+    p.stroke('fine', 'M-9.4 -119.6 C-4 -118 4 -118 9.4 -119.6', 'M3 -136 C7 -136 10 -139 11 -143.6')                    # blouse
+    p.solid('mid', 'M-9.4 -107 C-14 -80 -19 -40 -22 -4 C-8 1 10 1 23 -4 C20 -40 14.4 -80 9.4 -107 C4 -105 -4 -105 -9.4 -107')
+    p.stroke('fine', 'M0 -98 C-1 -66 -2 -34 -3 -5', 'M4 -98 C5 -66 6 -34 7 -5', 'M8 -94 C11 -64 13.6 -34 15.4 -8')
+    # the end of the sari, over her shoulder and down in front
+    p.solid('mid', 'M-15.6 -145 C-11 -149 -7 -149.4 -5 -147 C-2.6 -141 2 -135 7 -130 C4 -110 -7 -84 -18 -58 C-21 -57 -25 -58 -28.6 -61 C-25 -88 -23 -120 -15.6 -145')
+    p.stroke('fine', 'M-1.6 -104 C-7 -88 -14 -73 -22 -61', 'M-14.6 -103 C-16 -96 -18.4 -87 -20.8 -79')
+    for t in (.52, .64, .76, .88):                                                                    # the pattern along its border
+        a, b = 4.8 - 24.8 * t ** 1.25, -130 + 70.4 * t
+        p.solid('fine', ring(a, b, 1.5, steps=12)[:-1])
+    arm = 'M13.6 -145.6 C20 -142 22 -127 22 -118 C21.4 -108.6 15 -103.6 7.6 -105 L7.8 -110.6 C12 -110.6 15.4 -114 15.6 -119 C15.4 -126 14 -132 12.6 -138'
+    p.solid('mid', arm, mirrored(arm))
+    # the book, open towards her
+    cover = 'M0 -119.6 C3.6 -122.4 8 -123 12 -122.4 L12 -106.6 C8 -107.2 3.6 -106.6 0 -103.8'
+    p.solid('mid', cover, mirrored(cover))
+    p.both('fine', 'M0 -122 C3.6 -124.8 7.6 -125.2 11 -124.6 L11 -122.6')
+    thumb = 'M13.4 -112.4 C10.6 -114 7.6 -113.4 7.6 -111.4 C7.6 -109.6 10.6 -109 13.4 -108.6'
+    p.solid('fine', thumb, mirrored(thumb))
+
+    h = p.head(-172, .96, 3)
+    crown = flowing('M-10.6 11 C-13.4 8 -11.4 4.6 -13.6 1.4 C-17 -5 -16 -13 -11.6 -18 C-6 -25.4 8.6 -26.4 14.8 -18 C17.4 -14.4 18.6 -10 18.4 -6')
+    curls = curly([(18.4, -6), (22.6, 3), (21.4, 12), (26, 21.6), (23.4, 31), (26.4, 41), (22.6, 50), (16.6, 57)], .7)
+    under = curly([(16.6, 57), (11.4, 51), (11.6, 43), (7, 36), (8.4, 27), (4, 18)], .6)
+    h.solid('mid', crown + curls + under)
+    h.stroke('fine', 'M12.6 -5 C10.4 2 17.4 6 15 13 C12.6 19.4 19.6 23 17 30 C14.4 36.6 20 40.6 17.6 47.6', 'M11.4 14 C9.4 20 13.6 24 11.6 30', 'M-3 -18 C4 -21.8 11.6 -17 13 -8')
+    h.solid('mid', 'M-3 -18 C-8 -15 -10.6 -8 -10.6 -1 C-10.6 6 -8 12.4 -4 15.8 C-1.6 17.6 1.6 17.6 4 15.8 C8 12.4 10.6 6 10.6 -1 C10.6 -8 5 -15.6 -3 -18')
+    h.both('fine', 'M-7.8 .2 C-6.6 2.8 -3.4 2.8 -2.2 .8')
+    h.stroke('fine', 'M-8 -4.6 C-6.6 -6.2 -4 -6.4 -2.4 -5.2', 'M8 -4.6 C6.6 -6.2 4 -6.4 2.4 -5.2', 'M-4 8.4 C-1.6 9.4 1.6 9.4 4 8.4 C3 12.8 -3 12.8 -4 8.4')
+    h.solid('fine', ring(-11.4, 7, 1.7, steps=14)[:-1], [(-11.4 + a, 11 + b) for a, b in ((0, -2.2), (1.9, 1.6), (0, 4.4), (-1.9, 1.6))])

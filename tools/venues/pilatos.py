@@ -10,7 +10,7 @@ import random
 from math import cos, pi, sin
 
 from pen import Drawing, bow, box, curve, foliage, ring
-from people import Placed, caroline, suraj
+from people import caroline, ekta, suraj
 
 rnd = random.Random(8)
 MID, GROUND, FRONT = 600, 690, 816
@@ -47,26 +47,6 @@ def bust(x, y, h, weight='fine'):
     art.solid(weight, curve(p((-.12, 0), (-.2, .12), (-.4, .24), (-.42, .4), (-.3, .5), (-.12, .56), (-.11, .64), (.11, .64), (.12, .56), (.3, .5), (.42, .4), (.4, .24), (.2, .12), (.12, 0)), steps=4))
     art.solid(weight, ring(x, y - .8 * h, .17 * h, .21 * h, steps=14)[:-1])
     art.stroke('fine', curve(p((-.3, .48), (-.1, .3), (.14, .26), (.34, .3)), steps=4))
-
-
-def statue(x, y, size):
-    """A robed marble figure on a plinth, about 200 units tall before scaling."""
-    p = Placed(art, x, y, size)
-    p.solid('fine', box(-34, -12, 34, 0))
-    p.solid('fine', curve([(-4, -178), (-14, -173), (-18, -163), (-13, -143), (-12, -125), (-18, -103), (-19, -70), (-21, -40), (-24, -12)], steps=5)
-            + curve([(24, -12), (20, -48), (21, -88), (17, -107), (12, -125), (14, -145), (18, -163), (14, -173), (4, -178)], steps=5))
-    p.stroke('hair', *[curve(f, steps=5) for f in (
-        [(-12, -127), (0, -124), (12, -127)], [(-12, -123), (0, -120), (12, -123)], [(-9, -174), (-2, -156), (10, -146)], [(-3, -177), (4, -163), (13, -156)],
-        [(-14, -160), (-8, -146), (-7, -129)], [(-5, -119), (-10, -108), (-17, -102)], [(-2, -92), (-7, -55), (-11, -14)], [(3, -96), (2, -55), (0, -14)],
-        [(9, -90), (10, -55), (10, -14)], [(15, -84), (16, -50), (18, -14)], [(-11, -92), (-14, -60), (-18, -14)])])
-    p.stroke('fine', curve([(-19, -98), (-12, -90), (-6, -96), (1, -100), (8, -92), (14, -94), (20, -84)], steps=5))
-    p.solid('fine', curve([(-14, -173), (-21, -166), (-25, -146), (-26, -124), (-23, -104), (-20, -98), (-17, -104), (-19, -124), (-17, -144), (-13, -158)], steps=5))
-    p.solid('fine', curve([(14, -173), (22, -165), (27, -149), (28, -136), (22, -131), (8, -139), (1, -146), (3, -151), (12, -146), (19, -142), (17, -152), (13, -160)], steps=5))
-    p.solid('fine', [(-4, -186), (4, -186), (5, -175), (-5, -175)])
-    p.solid('fine', ring(0, -194, 9, 11.5, steps=24)[:-1])
-    p.solid('fine', curve([(-9.6, -190), (-11.4, -199), (-7, -208), (0, -210), (7, -208), (11.4, -199), (9.6, -190), (6.6, -199), (0, -203), (-6.6, -199)], close=True, steps=5)[:-1])
-    p.stroke('hair', curve([(-9, -201), (0, -207), (9, -201)], steps=5), bow((-1, -190), (0, -189), (1, -190)), bow((-2.6, -186.6), (0, -185.6), (2.6, -186.6)), bow((-6, -194), (-3.8, -195.4), (-1.8, -194)),
-             bow((6, -194), (3.8, -195.4), (1.8, -194)))
 
 
 def roundel(x, y, r):
@@ -111,18 +91,17 @@ for k, x in enumerate(BAYS):
         art.stroke('fine', [(x, 332), (x, FLOOR)], [(x - 24, 356), (x + 24, 356)])
     else:
         art.stroke('fine', [(x - 12, FLOOR)] + ring(x, 344, 12, start=-pi, end=0, steps=14) + [(x + 12, FLOOR)], [(x, 332), (x, FLOOR)])
-    # downstairs: the same, with a statue in a niche
+    # downstairs: the same, with a figure in a niche
     level('fine', x - 62, x + 62, 492, 497)
     art.stroke('fine', [(x - 46, GROUND)] + ring(x, 550, 46, start=-pi, end=0, steps=24) + [(x + 46, GROUND)])
     roundel(x, 529, 14)
     level('fine', x - 62, x + 62, 676)
     outline('fine', box(x - 30, 558, x + 30, 684), box(x - 33, 553, x + 33, 558))
     art.stroke('fine', [(x - 25, 681)] + ring(x, 588, 25, start=-pi, end=0, steps=20) + [(x + 25, 681), (x - 25, 681)])
-    if k == 1:
-        statue(x, 681, .52)
-    else:                                       # Suraj and Caroline stand where the other two statues would be
-        art.solid('fine', box(x - 17, 675, x + 17, 681))
-        suraj(art, x, 675, .52) if k == 0 else caroline(art, x, 675, .53)
+    # the couple and their officiant stand where the statues would be
+    art.solid('fine', box(x - 17, 675, x + 17, 681))
+    figure, size = ((suraj, .52), (ekta, .515), (caroline, .53))[k]
+    figure(art, x, 675, size)
 
 
 def arcade(spring, top):
@@ -397,10 +376,10 @@ for k in range(72):                             # the scalloped lip
     lip.append((MID + (57 + 1.6 * cos(18 * a)) * cos(a), 708 + (8 + 1 * cos(18 * a)) * sin(a)))
 art.solid('bold', lip)
 outline('fine', ring(MID, 708, 50, 5.4, steps=30)[:-1])
-spout = [(6, 709), (6, 703), (3.4, 700), (5, 695), (3.6, 690), (1.8, 687), (2.8, 683), (1.2, 679), (0, 673)]
+spout = [(6, 709), (6, 703), (3.4, 700), (5, 695), (3.6, 690), (1.8, 688), (0, 684)]
 side = [(MID + a, b) for a, b in spout]
 art.solid('mid', side + [(2 * MID - a, b) for a, b in side[::-1]])
 for d in (-1, 1):                               # water
-    art.stroke('fine', curve([(MID, 675), (MID + d * 8, 670), (MID + d * 18, 681), (MID + d * 23, 706)], steps=6))
+    art.stroke('fine', curve([(MID, 686), (MID + d * 7, 683), (MID + d * 16, 690), (MID + d * 21, 707)], steps=6))
 
 art.save()
