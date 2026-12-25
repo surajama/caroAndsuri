@@ -1,9 +1,9 @@
 /* Zaslia Regular, used for everything set in capitals (invitation and website).
-   Put the font file here as Zaslia-Regular.woff2 or .otf. Until then capitals fall back to Cormorant Garamond.
+   Free for personal use, including embedding in a personal website. Don't modify the font file.
    It has one weight; claiming the whole range stops browsers from faking a bold. */
 @font-face {
   font-family: 'Zaslia';
-  src: url('Zaslia-Regular.woff2') format('woff2'), url('Zaslia-Regular.otf') format('opentype');
+  src: url('Zaslia-Regular.otf') format('opentype');
   font-weight: 100 900;
   font-display: swap;
 }

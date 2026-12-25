@@ -286,7 +286,7 @@ function wordPanels(page, fill, edge, aroundWindow) {
   const titleWidth = Math.max(400, 120 + page.event.length * 30);
   s += `<rect x="${500 - titleWidth / 2}" y="${titleY}" width="${titleWidth}" height="106" rx="53" ${panel}/>`;
   if (page.venue) {
-    const width = 48 + page.venue.length * 19;
+    const width = 60 + page.venue.length * 20;
     s += `<rect x="${500 - width / 2}" y="${venueY}" width="${width}" height="72" rx="36" ${panel}/>`;
   }
   return s;
