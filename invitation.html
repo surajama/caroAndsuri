@@ -37,15 +37,15 @@
        as on the landing page (the numbers are GLASS_WALL and --logo-size in tools/landing), so the two line up. */
     body::before, .scene-wall {
       --logo-size: min(88vw, 82dvh);
-      --bg-w: calc(var(--logo-size) * 2.062);
-      --bg-h: calc(var(--bg-w) * 1160 / 1136);
+      --bg-w: calc(var(--logo-size) * 6.268);
+      --bg-h: calc(var(--bg-w) * 1125 / 2000);
       --edge: 0px;
       content: '';
       position: fixed;
       inset: calc(-1 * var(--edge));
-      background: #8a5d3b url('glass-wall.jpg') repeat;
+      background: #8a5d3b url('stained-glass-wall.jpg') repeat;
       background-size: var(--bg-w) var(--bg-h);
-      background-position: calc(50vw + var(--edge) - var(--bg-w) * 0.4946) calc(50dvh + var(--edge) - var(--bg-h) * 0.5033);
+      background-position: calc(50vw + var(--edge) - var(--bg-w) * 0.4998) calc(50dvh + var(--edge) - var(--bg-h) * 0.4636);
       z-index: -1;
     }
 
@@ -435,7 +435,7 @@
       };
       try {
         // Hold the first picture (it matches the landing page) until everything the cover needs is ready.
-        const pictures = ['glass-wall.jpg', 'mehendi-pattern.png', 'lily-border.png', 'ceiling.jpg'].map((src) => {
+        const pictures = ['stained-glass-wall.jpg', 'mehendi-pattern.png', 'lily-border.png', 'ceiling.jpg'].map((src) => {
           const img = new Image();
           img.src = src;
           return img.decode().catch(() => {});

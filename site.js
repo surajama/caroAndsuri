@@ -8,13 +8,13 @@ document.documentElement.style.setProperty('--grain', GRAIN);
 
 // ---- Artwork: <div class="cut" data-mandala="2"> or <div class="cut" data-window="flower" data-photo="glass"> ----
 const PHOTOS = {
-  glass: { src: 'glass-wall.jpg', aspect: 1160 / 1136, fx: 0.4946, fy: 0.5033 },
+  glass: { src: 'stained-glass-wall.jpg', aspect: 1125 / 2000, fx: 0.4998, fy: 0.4636, spread: 3.04 },  // data-zoom = 8 tiles' width; the wall is 24 wide
   ceiling: { src: 'ceiling.jpg', aspect: 4032 / 3024, fx: 1468 / 3024, fy: 1992 / 4032 },
 };
 for (const cut of document.querySelectorAll('[data-mandala]')) cut.innerHTML = mandala(Number(cut.dataset.mandala));
 for (const cut of document.querySelectorAll('[data-window]')) {
-  const { src, aspect, fx, fy } = PHOTOS[cut.dataset.photo || 'glass'];
-  cut.innerHTML = photoWindow(cut.dataset.window, src, Number(cut.dataset.zoom || 900), aspect, fx, fy);
+  const { src, aspect, fx, fy, spread = 1 } = PHOTOS[cut.dataset.photo || 'glass'];
+  cut.innerHTML = photoWindow(cut.dataset.window, src, Number(cut.dataset.zoom || 900) * spread, aspect, fx, fy);
 }
 for (const spot of document.querySelectorAll('.sprig')) spot.innerHTML = `<svg viewBox="-90 -115 180 200" aria-hidden="true">${mughalSprig()}</svg>`;
 
