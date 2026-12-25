@@ -5,14 +5,16 @@ Usage (from the repo root):  python3 tools/site/build.py
 Words live in content.py; the look lives in site.css; the menu's behaviour and artwork in site.js and
 invite-art.js. Edit those, not the generated .html files.
 """
+import re
 from html import escape
+from math import cos, radians, sin
 from pathlib import Path
 from urllib.parse import quote
 
 from content import (ARRIVING, DATES, DAYS, DISHES, EVENTS, FAQ, FAVOURITES, GUIDE, HOTELS, RSVP_BY, RSVP_ENDPOINT, SHUTTLES, STORY)
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-TBC = '<span class="tbc">To be confirmed</span>'
+SOON = '<p class="tbc">Coming soon</p>'
 
 MENU = [('home', 'Home'), ('schedule', 'Schedule'), ('travel', 'Travel & Accommodations'), ('guide', 'Guide to Sevilla'),
         ('story', 'Our Story'), ('photos', 'Engagement Photos'), ('faq', 'FAQ'), ('rsvp', 'RSVP')]
@@ -20,12 +22,6 @@ MENU = [('home', 'Home'), ('schedule', 'Schedule'), ('travel', 'Travel & Accommo
 
 def esc(text):
     return text.replace('&', '&amp;')
-
-
-def names(day):
-    parts = [EVENTS[e]['name'] for e in day['events']]
-    # "Wedding Ceremony and Reception", but "Pheras, Reception & Sangeet"
-    return esc((', ' if any('&' in p for p in parts) else ' and ').join(parts))
 
 
 # The colour for small text on each paper, chosen to stay readable (titles use the invitation card's own ink).
@@ -50,7 +46,7 @@ def menu(current):
     for slug, label in MENU:
         sub = ''
         if slug == 'schedule':
-            sub = '<ul>' + ''.join(f'<li>{link(d["slug"], f"{d["name"]}: {names(d)}", current)}</li>' for d in DAYS) + '</ul>'
+            sub = '<ul>' + ''.join(f'<li>{link(d["slug"], d["name"], current)}</li>' for d in DAYS) + '</ul>'
         items += f'<li>{link(slug, esc(label), current)}{sub}</li>'
     return items
 
@@ -58,6 +54,8 @@ def menu(current):
 def page(slug, title, body, body_class='', on_top='cream'):
     # the home page already has the names, large, in the middle
     wordmark = '' if slug == 'home' else '<a class="wordmark" href="home.html">Caro &amp; Suri</a>'
+    # these two pages already say when to reply
+    reply = '' if slug in ('home', 'rsvp') else f'<a href="rsvp.html">RSVP by {RSVP_BY}</a>'
     html = f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -84,8 +82,7 @@ def page(slug, title, body, body_class='', on_top='cream'):
   </main>
   <footer class="site-footer paper">
     <div class="wrap">
-      <a href="rsvp.html">RSVP by {RSVP_BY}</a>
-      <nav aria-label="Invitation"><a href="invitation.html">See the invitation again</a><a href="index.html?intro">Replay the opening</a></nav>
+      {reply}<a href="index.html?intro">See the invitation again</a>
     </div>
   </footer>
   <script src="invite-art.js"></script>
@@ -103,6 +100,48 @@ def masthead(title, paper, ink, window, photo='glass', zoom=900):
     </header>'''
 
 
+# ---------- Fine-line icons for a day's facts ----------
+def icon(drawing):
+    return f'<svg class="icon" viewBox="0 0 48 48" aria-hidden="true">{drawing}</svg>'
+
+
+def calendar_icon(date):
+    """A calendar page showing the day of the month in `date` ('May 21, 2027')."""
+    number = re.search(r'\d+', date)[0]
+    return icon('<rect x="6" y="9" width="36" height="33" rx="3"/><path d="M6 18.5H42M15 5v8M33 5v8"/>'
+                f'<text x="24" y="36.6">{number}</text>')
+
+
+def clock_icon(time):
+    """A clock whose hands show the start time in `time` ('7PM to late' or '7:30PM to late')."""
+    hour, minute = re.match(r'(\d+)(?::(\d+))?', time).groups()
+    minute = int(minute or 0)
+
+    def hand(degrees, length):
+        return f'M24 24L{24 + length * sin(radians(degrees)):.2f} {24 - length * cos(radians(degrees)):.2f}'
+    ticks = 'M24 6v3M24 39v3M6 24h3M39 24h3'
+    return icon(f'<circle cx="24" cy="24" r="18"/><path d="{ticks}"/>'
+                f'<path d="{hand(int(hour) % 12 * 30 + minute / 2, 8.5)}{hand(minute * 6, 13)}"/><circle class="dot" cx="24" cy="24" r="1.3"/>')
+
+
+SHIRT_ICON = icon('<path d="M17 7L8.5 10.5 2.5 21l7.5 4.300 3-4V42h22V21.300l3 4 7.500-4.300-6-10.500L31 7"/>'
+                  '<path d="M17 7Q24 10 31 7M17 7l7 7.500-5.500 5L14.500 8M31 7l-7 7.500 5.500 5L33.500 8M24 14.500V42"/>'
+                  '<g class="dot"><circle cx="27" cy="24.500" r="1"/><circle cx="27" cy="30.500" r="1"/><circle cx="27" cy="36.500" r="1"/></g>')
+PIN_ICON = icon('<path d="M24 43C17 33.500 11.500 26.500 11.500 18.500a12.500 12.500 0 0 1 25 0C36.500 26.500 31 33.500 24 43z"/><circle cx="24" cy="18.500" r="4.500"/>')
+
+
+def facts(day, *wanted):
+    """The day's facts, each with its icon. The words the icons stand for are kept for screen readers."""
+    events = [EVENTS[e] for e in day['events']]
+    venues = {e['venue']: f'<a href="{maps(e["maps"])}" target="_blank" rel="noopener">{e["venue"]}</a>'
+              + (f'<br>{e["address"]}' if e['address'] else '') for e in events}
+    dress = day['dress'] + (f'<br><a href="{day["pinterest"]}" target="_blank" rel="noopener">Outfit inspiration</a>' if day['pinterest'] else '')
+    every = dict(date=('Date', calendar_icon(day['date']), day['date']), time=('Time', clock_icon(day['time']), day['time']),
+                 dress=('Dress code', SHIRT_ICON, dress), where=('Where', PIN_ICON, '<br>'.join(venues.values())))
+    return '<ul class="facts">' + ''.join(
+        f'<li>{art}<div><span class="unseen">{label}: </span>{words}</div></li>' for label, art, words in (every[w] for w in wanted)) + '</ul>'
+
+
 # ---------- Home ----------
 def home():
     cards = ''
@@ -111,22 +150,20 @@ def home():
         listed = ''.join(f'<span>{esc(EVENTS[e]["name"])}</span>' for e in day['events'])
         cards += f'''
           <li><a class="day-card paper" href="{day['slug']}.html" style="{colours(first['paper'], first['ink'])}">
-            <h3>{day['name']}</h3><span class="date">{day['date']}</span><div class="cut" data-mandala="{first['card']}"></div>
-            <em>{day['theme']}</em>{listed}<span class="venue">{first['venue']}</span></a></li>'''
+            <h3>{day['name']}</h3><span class="date">{day['date'].split(',')[0]}</span><div class="cut" data-mandala="{first['card']}"></div>{listed}</a></li>'''
     page('home', 'Welcome', f'''    <section class="hero paper">
       <div class="cut" data-window="flower" data-photo="glass" data-zoom="900"></div>
       <h1>Caro &amp; Suri</h1>
       <p>{DATES}<br>Sevilla, Spain</p>
     </section>
     <section class="body wrap">
-      <p class="lede">We’re getting married, and we’d love you to be there. Here’s everything you need to plan your trip.</p>
+      <p class="lede">We’re getting married, and we’d love you to be there.</p>
       <h2>The celebrations</h2>
       <ol class="days">{cards}
       </ol>
     </section>
     <section class="rsvp-band paper">
-      <h2>RSVP by {RSVP_BY}</h2>
-      <a class="button" href="rsvp.html">Reply to the invitation</a>
+      <a class="button" href="rsvp.html">RSVP by {RSVP_BY}</a>
     </section>''')
 
 
@@ -135,15 +172,13 @@ def schedule():
     rows = ''
     for day in DAYS:
         events = [EVENTS[e] for e in day['events']]
-        stops = ''.join(f'''
-            <div class="stop"><h3>{esc(e['name'])}</h3><p>{e['venue']}</p></div>''' for e in events)
+        listed = ''.join(f"<h3>{esc(e['name'])}</h3>" for e in events)
         rows += f'''
         <section class="day-row paper" style="{colours(events[0]['paper'], events[0]['ink'])}">
-          <header><div><h2>{day['name']}</h2><p>{day['date']}</p></div>
+          <header><div><h2>{day['name']}</h2>{facts(day, 'date', 'time')}</div>
             <div class="cut" data-mandala="{events[0]['card']}"></div></header>
-          <div class="stops paper"><p class="theme">{day['theme']}</p>{stops}
-            <div class="stop"><p>{day['time']}</p><p>{day['dress']}</p></div>
-            <a class="button" href="{day['slug']}.html">{day['name']} in detail</a></div>
+          <div class="stops paper"><p class="theme">{day['theme']}</p>{listed}{facts(day, 'dress', 'where')}
+            <a class="button" href="{day['slug']}.html"><span class="unseen">{day['name']}: </span>Details</a></div>
         </section>'''
     page('schedule', 'Schedule', masthead('Schedule', 'lilac', 'cream', 'flower') + f'''
     <div class="body wrap">{rows}
@@ -151,22 +186,14 @@ def schedule():
 
 
 def details(e):
-    where = f'{e["venue"]}' + (f'<br>{e["address"]}' if e['address'] else '')
-    rows = [
-        ('Where', f'<p>{where}</p><p><a href="{maps(e["maps"])}" target="_blank" rel="noopener">Open in Google Maps</a></p>'),
-        ('Getting there', e['transport'] or TBC),
-        ('Food and drink', e['food'] or TBC),
-    ]
-    if e['know']:
-        rows.append(('Good to know', e['know']))
-    return ''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in rows)
+    know = f'<p>{e["know"]}</p>' if e['know'] else ''
+    rows = ''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in [('Getting there', e['transport']), ('Food and drink', e['food'])] if v)
+    return f'<p>{e["about"]}</p>{know}' + (f'<dl>{rows}</dl>' if rows else '')
 
 
 def day_pages():
     for day in DAYS:
-        switch = ''.join(f'<li>{link(d["slug"], d["name"], day["slug"])}</li>' for d in DAYS)
-        pins = (f'<a href="{day["pinterest"]}" target="_blank" rel="noopener">Outfit inspiration on Pinterest</a>' if day['pinterest']
-                else '<span class="tbc">Pinterest board to come</span>')
+        others = ''.join(f'<a href="{d["slug"]}.html">{d["name"]}</a>' for d in DAYS if d is not day)
         sections = ''
         for key in day['events']:
             e = EVENTS[key]
@@ -174,18 +201,14 @@ def day_pages():
             sections += f'''
     <section class="event event--{key} paper" id="{key}" style="{colours(e['paper'], e['ink'])}">{sprigs}
       <div class="wrap">
-        <div class="event-title"><h2>{esc(e['name'])}</h2><div class="cut" data-mandala="{e['card']}"></div><p class="where">{e['venue']}</p></div>
-        <div class="details paper"><p>{e['about']}</p><dl>{details(e)}</dl></div>
+        <div class="event-title"><h2>{esc(e['name'])}</h2><div class="cut" data-mandala="{e['card']}"></div></div>
+        <div class="details paper">{details(e)}</div>
       </div>
     </section>'''
         page(day['slug'], day['name'], f'''    <header class="day-top paper"><div class="wrap">
-      <ul class="day-switch">{switch}<li><a href="schedule.html">Full schedule</a></li></ul>
       <h1>{day['name']}</h1><p class="theme">{day['theme']}</p>
-      <dl class="day-facts">
-        <div><dt>Date</dt><dd>{day['date']}</dd></div>
-        <div><dt>Time</dt><dd>{day['time']}</dd></div>
-        <div><dt>Dress code</dt><dd>{day['dress']}<br>{pins}</dd></div>
-      </dl></div></header>{sections}''')
+      {facts(day, 'date', 'time', 'dress', 'where')}</div></header>{sections}
+    <nav class="other-days paper" aria-label="Other days">{others}</nav>''')
 
 
 # ---------- Information pages ----------
@@ -195,7 +218,7 @@ def entries(items):
 
 def travel():
     hotels = (entries([(h['name'], h['note'], f'<a href="{h["url"]}" target="_blank" rel="noopener">Website</a>') for h in HOTELS]) if HOTELS
-              else '<p class="tbc">Our recommended hotels, and any group rates, are coming soon.</p>')
+              else SOON)
     page('travel', 'Travel & Accommodations', masthead('Travel & Accommodations', 'blue', 'burgundy', 'gardenOctagon', zoom=700) + f'''
     <div class="body wrap">
       <h2>Getting to Sevilla</h2>
@@ -203,7 +226,7 @@ def travel():
       <h2>Where to stay</h2>
       {hotels}
       <h2>Between hotels and venues</h2>
-      <p>{SHUTTLES or '<span class="tbc">Transport details are coming soon.</span>'}</p>
+      {f'<p>{SHUTTLES}</p>' if SHUTTLES else SOON}
     </div>''', on_top='burgundy')
 
 
@@ -213,7 +236,7 @@ def guide():
         parts += f'<h2>{heading}</h2>' + entries([
             (t, x, f'<a href="{maps(q)}" target="_blank" rel="noopener">Map</a>' if q else '') for t, x, q in places])
     ours = (entries([(f['name'], f['note'], f'<a href="{f["url"]}" target="_blank" rel="noopener">Website</a>') for f in FAVOURITES]) if FAVOURITES
-            else '<p class="tbc">The restaurants, bars and corners of the city we love most are coming soon.</p>')
+            else SOON)
     page('guide', 'Guide to Sevilla', masthead('Guide to Sevilla', 'olive', 'cream', 'fountain', zoom=640) + f'''
     <div class="body wrap">{parts}<h2>Our favourites</h2>{ours}</div>''')
 
@@ -224,7 +247,7 @@ def story():
     chapters = ''.join(f'''
       <section class="chapter">
         <div class="frame paper" style="{colours(p, i)}"><div class="cut" data-window="{w}" data-zoom="{zooms[w]}"></div></div>
-        <div><h2>{c['title']}</h2><p>{c['text'] or '<span class="tbc">This part of our story is still being written.</span>'}</p></div>
+        <div><h2>{c['title']}</h2>{f"<p>{c['text']}</p>" if c['text'] else SOON}</div>
       </section>''' for c, (p, i, w) in zip(STORY, windows))
     page('story', 'Our Story', masthead('Our Story', 'burgundy', 'cream', 'flower') + f'''
     <div class="body wrap">{chapters}
@@ -240,13 +263,13 @@ def photos():
     else:
         looks = [('lilac', 'flower', 900), ('olive', 'square', 460), ('burgundy', 'mehendiFrame', 900), ('blue', 'weddingQuatrefoil', 420), ('brown', 'fountain', 640)]
         shots = ''.join(f'<div class="frame paper" style="{colours(p, "cream")}"><div class="cut" data-window="{w}" data-zoom="{z}"></div></div>' for p, w, z in looks)
-        intro = '<p class="lede tbc">Our engagement photos will fill these frames soon.</p>'
+        intro = '<p class="lede tbc">Coming soon</p>'
     page('photos', 'Engagement Photos', masthead('Engagement Photos', 'lilac', 'cream', 'flower') + f'''
     <div class="body wrap">{intro}<div class="gallery">{shots}</div></div>''')
 
 
 def faq():
-    items = ''.join(f'<details><summary>{q}</summary><p>{a or "<span class=tbc>We’ll answer this one soon.</span>"}</p></details>' for q, a in FAQ)
+    items = ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in FAQ if a)
     page('faq', 'FAQ', masthead('Questions & Answers', 'lilac', 'cream', 'weddingQuatrefoil', zoom=420) + f'''
     <div class="body wrap faq">{items}</div>''')
 

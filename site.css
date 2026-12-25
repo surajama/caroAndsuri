@@ -47,6 +47,15 @@ p { max-width: 62ch; text-wrap: pretty; }
 
 .theme { font-size: 1.25em; font-style: italic; line-height: 1.25; }
 
+/* A day's facts, each beside a fine-line icon; .unseen words are for screen readers only */
+.facts { display: grid; gap: 14px; list-style: none; padding: 0; line-height: 1.35; }
+.facts li { display: flex; align-items: center; gap: 10px; }
+.whole { white-space: nowrap; }
+.icon { flex: none; width: 44px; height: 44px; margin-left: -5px; fill: none; stroke: currentColor; stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; }
+.icon text { fill: currentColor; stroke: none; font: 500 16.5px var(--text); font-variant-numeric: lining-nums; text-anchor: middle; }
+.icon .dot { fill: currentColor; stroke: none; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 /* Wording we are still waiting for */
 .tbc { font-style: italic; opacity: 0.72; }
 
@@ -214,12 +223,9 @@ p { max-width: 62ch; text-wrap: pretty; }
 .day-card .cut { width: min(60%, 180px); margin-inline: auto; padding-block: 26px; }
 .day-card h3 { font-size: 1.25em; }
 .day-card span { display: block; color: var(--read); font-weight: 500; line-height: 1.45; }
-.day-card .date, .day-card .venue { font-size: 0.92em; font-weight: 400; }
-.day-card .venue { margin-top: 0.4em; }
-.day-card em { display: block; color: var(--read); margin-bottom: 0.5em; font-size: 1.05em; font-weight: 500; line-height: 1.35; }
+.day-card .date { font-weight: 400; }
 
 .rsvp-band { background-color: var(--brown); color: var(--cream); text-align: center; padding: clamp(56px, 8vw, 96px) var(--gutter); }
-.rsvp-band h2 { font-family: inherit; font-size: clamp(1.5rem, 1.26rem + 1.08vw, 2.1rem); font-weight: 500; text-transform: none; word-spacing: 0; margin-bottom: 0.9em; }
 
 /* ---------- Schedule overview ---------- */
 .day-row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 9fr); background-color: var(--paper); color: var(--ink); box-shadow: var(--shadow); }
@@ -228,41 +234,37 @@ p { max-width: 62ch; text-wrap: pretty; }
 .day-row + .day-row { margin-top: 32px; }
 .day-row header { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: 30px; }
 .body .day-row h2 { margin: 0; color: var(--ink); }
-.day-row header p { margin-top: 0.4em; color: var(--read); }
+.day-row header .facts { margin-top: 18px; color: var(--read); }
 .day-row .cut { width: 150px; }
-.day-row .stops { background-color: var(--cream); color: var(--brown); padding: 14px 32px 30px; margin: 14px; }
-.stop { padding: 18px 0; border-bottom: 1px solid rgba(45, 32, 17, 0.32); }
-.body .stop p { margin: 0; }
-.stops .theme { padding-top: 14px; }
-.stops .button { margin-top: 24px; }
+.day-row .stops { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; background-color: var(--cream); color: var(--brown); padding: 30px 34px; margin: 14px; }
+.stops h3 { margin-top: 0.35em; }
+.stops .theme { margin-bottom: 0.4em; }
+.stops .facts { margin-top: 22px; }
+.stops .button { margin-top: 26px; }
 
 /* ---------- Day pages: each event wears its invitation card ---------- */
-.day-switch { display: flex; flex-wrap: wrap; gap: 6px 26px; list-style: none; padding: 0; }
-.day-switch a { font-weight: 600; }
-.day-switch a[aria-current='page'] { text-decoration: none; }
-.day-top { padding: 104px 0 30px; background-color: var(--brown); color: var(--cream); }
-.day-top h1 { margin-top: 0.6em; }
+.day-top { padding: 112px 0 44px; background-color: var(--brown); color: var(--cream); }
 .day-top .theme { margin-top: 0.5em; } /* clears the loop under SA in Saturday */
-.day-facts { display: flex; flex-wrap: wrap; gap: 18px clamp(32px, 6vw, 76px); margin-top: 26px; }
-.day-facts dt { font-size: 0.88em; opacity: 0.8; }
-.day-facts dd { font-weight: 500; line-height: 1.5; }
-.day-facts dd a, .day-facts dd .tbc { font-size: 0.9em; font-weight: 400; }
+.day-top .facts { display: flex; flex-wrap: wrap; gap: 18px 24px; margin-top: 30px; }
+
+.other-days { display: flex; justify-content: center; gap: clamp(36px, 9vw, 110px); padding: 44px var(--gutter); background-color: var(--brown); color: var(--cream); }
+.other-days a { font: 400 clamp(1.7rem, 1.4rem + 1.2vw, 2.4rem)/1.2 var(--caps); text-transform: uppercase; text-decoration: none; }
+.other-days a:hover { text-decoration: underline; }
 
 .event { position: relative; isolation: isolate; padding-block: clamp(64px, 8vw, 112px); background-color: var(--paper); color: var(--ink); }
-.event .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 84px); align-items: start; }
-.event-title { position: sticky; top: 40px; display: flex; flex-direction: column; align-items: center; gap: 26px; text-align: center; }
+.event .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 84px); align-items: center; }
+.event-title { display: flex; flex-direction: column; align-items: center; gap: 26px; text-align: center; }
 .event-title .cut { width: min(300px, 62vw); }
 
-.event-title .where { color: var(--read); font-family: var(--caps); letter-spacing: 0; word-spacing: 0.2em; text-transform: uppercase; font-size: 1.37em; line-height: 1.2; -webkit-text-stroke: 0.02em; /* a touch heavier: Zaslia is very fine at small sizes */ font-weight: 600; }
-
 .details { background-color: var(--cream); color: var(--brown); padding: clamp(26px, 4vw, 44px); box-shadow: var(--shadow); }
+.details p + p { margin-top: 0.8em; }
 .details dl { margin-top: 1.1em; }
 .details dl > div { display: grid; grid-template-columns: 8.2em 1fr; gap: 0 18px; padding: 13px 0; border-top: 1px solid rgba(45, 32, 17, 0.32); }
 .details dt { font-weight: 600; color: var(--burgundy); }
 .details dd p + p { margin-top: 0.4em; }
 
 .event--mehendi { background-image: url('mehendi-pattern.png'); background-size: 330px auto; background-position: 50% 0; background-blend-mode: normal; }
-.event--mehendi h2, .event--mehendi .where { background-color: var(--burgundy); border: 1.5px solid var(--lilac); border-radius: 99px; padding: 0.42em 1.3em; }
+.event--mehendi h2 { background-color: var(--burgundy); border: 1.5px solid var(--lilac); border-radius: 99px; padding: 0.42em 1.3em; }
 .event--mehendi .cut { padding: 14px; background: var(--burgundy); border: 1.5px solid var(--lilac); border-radius: 50%; }
 
 .event--wedding .details { border: 1px solid var(--olive); }
@@ -271,8 +273,7 @@ p { max-width: 62ch; text-wrap: pretty; }
 .event--wedding .sprig:nth-of-type(2) { right: 3%; bottom: 44px; }
 
 .event--reception { background: linear-gradient(rgba(20, 12, 6, 0.16), rgba(20, 12, 6, 0.16)), url('ceiling.jpg') 48.5% 49.4% / cover #3a2a1c; background-blend-mode: normal; }
-.event--reception .where { color: var(--brown); }
-.event--reception h2, .event--reception .where { background-color: var(--blue); border: 1.5px solid var(--cream); border-radius: 99px; padding: 0.42em 1.3em; }
+.event--reception h2 { background-color: var(--blue); border: 1.5px solid var(--cream); border-radius: 99px; padding: 0.42em 1.3em; }
 
 /* the Pheras card's lily border, as bands along the top and bottom */
 .event--pheras { padding-block: calc(clamp(64px, 8vw, 112px) + 64px); }
@@ -349,7 +350,6 @@ form .button:hover { background: var(--cream); color: var(--brown); border-color
 /* ---------- Footer ---------- */
 .site-footer { background-color: var(--burgundy); color: var(--cream); padding: 40px 0 44px; }
 .site-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px 32px; }
-.site-footer nav { display: flex; flex-wrap: wrap; gap: 8px 28px; }
 
 @media (max-width: 760px) {
   .logo-menu { --size: 58px; }
@@ -361,8 +361,8 @@ form .button:hover { background: var(--cream); color: var(--brown); border-color
   .day-row header { display: grid; grid-template-columns: 1fr auto; gap: 2px 20px; align-items: center; padding: 22px 22px 8px; }
   .day-row .cut { width: 92px; }
   .day-row[style*='--paper: var(--cream)'] .stops { border-left: 0; border-top: 1px solid var(--olive); }
-  .day-row .stops { padding: 6px 22px 26px; }
-  .event-title { position: static; }
+  .day-row .stops { padding: 24px 22px 26px; }
+  .day-top .facts { flex-direction: column; }
   .event--wedding { padding-top: 124px; }
   .event--wedding .sprig:nth-of-type(1) { width: 84px; left: calc(50% - 42px); top: 22px; }
   .event--wedding .sprig:nth-of-type(2) { display: none; }

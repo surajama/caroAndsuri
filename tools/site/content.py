@@ -1,6 +1,7 @@
 """Every word on the wedding website, in one place. After editing, run:  python3 tools/site/build.py
 
-None means "we don't know yet": the page shows a short "to be confirmed" note until it is filled in.
+None means "we don't know yet": that line, or that FAQ question, stays off the website until it is filled in.
+Each day's venue, date, time and dress code appear once on its page, at the top, so leave them out of the descriptions.
 """
 
 RSVP_BY = 'January 31, 2027'
@@ -18,37 +19,35 @@ EVENTS = {
     'mehendi': dict(
         name='Mehendi & Welcome Party', card=1, paper='burgundy', ink='cream',
         venue='Faena River Club', maps='Faena River Club Sevilla',
-        about='The celebrations begin with henna. At a mehendi, intricate patterns are painted onto the hands (and '
-              'feet, if you like), with music and good company while they dry. Guests are welcome to have some too.',
+        about='The celebrations begin with henna: intricate patterns painted onto the hands, with music and good '
+              'company while they dry. Guests are welcome to have some too.',
         address=None,
         transport=None, food=None,
-        know='Fresh henna can stain fabric until it dries, so take care with an all-white outfit; sleeves that '
-             'push up easily help. The colour lasts for a week or two on the skin.'),
+        know='Wet henna can stain, so choose sleeves that push up easily. The colour lasts a week or two on the skin.'),
     'wedding': dict(
         name='Wedding Ceremony', card=2, paper='cream', ink='olive',
         venue='Casa de Pilatos', maps='Casa de Pilatos Sevilla',
-        about='We’ll say our vows at Casa de Pilatos, a Sevillian palace known for its painted tiles, '
-              'its courtyard and its gardens.',
+        about='We’ll say our vows in a Sevillian palace known for its painted tiles, courtyard and gardens.',
         address=None,
         transport=None, food=None, know=None),
     'reception': dict(
         name='Reception', card=3, paper='brown', ink='cream',
         venue='Casa de Pilatos', maps='Casa de Pilatos Sevilla',
-        about='A celebration in the same palace as the ceremony. Look up while you’re there: the carved '
-              'ceiling behind this page is one of its own.',
+        about='Dinner is plated, so please choose your dish when you <a href="rsvp.html">RSVP</a>. On the night, look up: '
+              'the carved ceiling behind this page is one of the palace’s own.',
         address=None,
-        transport=None, food='A plated dinner. You’ll choose your dish on the <a href="rsvp.html">RSVP form</a>.', know=None),
+        transport=None, food=None, know=None),
     'pheras': dict(
         name='Pheras', card=4, paper='olive', ink='cream',
         venue='Hacienda Villanueva del Pitamo', maps='Hacienda Villanueva del Pítamo Sevilla',
-        about='The pheras are the heart of a Hindu wedding: the couple walks around a sacred fire together, and each '
-              'circle carries a promise for married life.',
+        about='The heart of a Hindu wedding. We’ll walk around a sacred fire together, and each circle carries a '
+              'promise for married life.',
         address=None,
         transport=None, food=None, know=None),
     'sangeet': dict(
         name='Reception & Sangeet', card=5, paper='blue', ink='burgundy',
         venue='Hacienda Villanueva del Pitamo', maps='Hacienda Villanueva del Pítamo Sevilla',
-        about='A sangeet is an evening of music and dancing. Come ready for the dance floor.',
+        about='An evening of music and dancing.',
         address=None,
         transport=None, food=None, know=None),
 }
@@ -57,7 +56,7 @@ DATES = 'May 21 to 23, 2027'
 
 DAYS = [
     dict(slug='schedule-friday', name='Friday', date='May 21, 2027', theme='Meet us Where we Met', time='7PM to late',
-         dress='All-white and beige semi-casual wear', pinterest=None, events=['mehendi']),
+         dress='All-white and beige, <span class="whole">semi-casual</span>', pinterest=None, events=['mehendi']),
     dict(slug='schedule-saturday', name='Saturday', date='May 22, 2027', theme='Meet us in the Garden', time='8PM to late',
          dress='Black tie optional', pinterest=None, events=['wedding', 'reception']),
     dict(slug='schedule-sunday', name='Sunday', date='May 23, 2027', theme='Meet us under the Stars', time='6PM to late',
@@ -71,31 +70,27 @@ STORY = [
 ]
 
 ARRIVING = [
-    ('By air', 'Sevilla’s own airport (SVQ) is the closest, a short drive from the city centre. Málaga (AGP) has more '
-               'international flights and is a little over two hours away by road.'),
-    ('By train', 'High-speed trains from Madrid reach Sevilla’s Santa Justa station in about two and a half hours.'),
-    ('In the city', 'The old centre is compact and best explored on foot. Taxis are easy to find, and a tram and '
-                    'buses cover longer hops.'),
-    ('Before you book', 'Check the entry rules for your passport. Spain is in the Schengen area, and requirements '
-                        'for visitors can change.'),
+    ('By air', 'Sevilla’s airport (SVQ) is a short drive from the city centre. Málaga (AGP) has more international flights and '
+               'is a little over two hours away by road.'),
+    ('By train', 'About two and a half hours from Madrid to Santa Justa station.'),
+    ('In the city', 'The old centre is best explored on foot, and taxis are easy to find.'),
+    ('Before you book', 'Check Spain’s entry rules for your passport, as they can change.'),
 ]
 HOTELS = []       # dicts: name, note, url
 SHUTTLES = None   # transport between hotels and venues
 
 FAQ = [
-    ('When do I need to RSVP by?', f'Please let us know by {RSVP_BY}, on the <a href="rsvp.html">RSVP page</a>.'),
     ('Do I need to come to every event?', None),
     ('Can I bring a guest?', None),
     ('Are children welcome?', None),
-    ('What should I wear?', 'Friday is all-white and beige semi-casual, Saturday is black tie optional, and Sunday is colourful '
-                            'Indian attire. There’s more on each day’s page in the <a href="schedule.html">schedule</a>.'),
+    ('What should I wear?', 'Each day has its own dress code, listed in the <a href="schedule.html">schedule</a>. '
+                            'Please do wear Indian clothes on Sunday, whether or not you’re Indian.'),
     ('I’ve never been to an Indian wedding. What should I expect?',
-     'Colour, music, food and a lot of dancing. The <a href="schedule-friday.html">Mehendi &amp; Welcome Party</a> and '
-     '<a href="schedule-sunday.html">pheras</a> pages explain what happens at each. You don’t need to know anything beforehand.'),
-    ('Can I wear Indian clothes if I’m not Indian?', 'Yes, please do! Sunday’s dress code is colourful Indian attire.'),
+     'Colour, music, food and a lot of dancing. <a href="schedule-friday.html">Friday</a> and '
+     '<a href="schedule-sunday.html">Sunday</a> explain what happens at each event.'),
     ('How do I get between the venues?', None),
     ('What will the weather be like?', None),
-    ('I have a dietary requirement or allergy.', 'Tell us on the <a href="rsvp.html">RSVP form</a> for each person in your party.'),
+    ('I have a dietary requirement or allergy.', 'There’s a space for it on the <a href="rsvp.html">RSVP form</a>.'),
     ('Can I take photos during the ceremonies?', None),
     ('Do you have a gift registry?', None),
     ('Who can I contact on the day?', None),
