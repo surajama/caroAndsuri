@@ -124,9 +124,20 @@ def clock_icon(time):
                 f'<path d="{hand(int(hour) % 12 * 30 + minute / 2, 8.5)}{hand(minute * 6, 13)}"/><circle class="dot" cx="24" cy="24" r="1.3"/>')
 
 
-SHIRT_ICON = icon('<path d="M17 7L8.5 10.5 2.5 21l7.5 4.300 3-4V42h22V21.300l3 4 7.500-4.300-6-10.500L31 7"/>'
+# What to wear, chosen by each day's dress_icon in content.py
+CLOTHES = {
+    'shirt': icon('<path d="M17 7L8.5 10.5 2.5 21l7.5 4.300 3-4V42h22V21.300l3 4 7.500-4.300-6-10.500L31 7"/>'
                   '<path d="M17 7Q24 10 31 7M17 7l7 7.500-5.500 5L14.500 8M31 7l-7 7.500 5.500 5L33.500 8M24 14.500V42"/>'
-                  '<g class="dot"><circle cx="27" cy="24.500" r="1"/><circle cx="27" cy="30.500" r="1"/><circle cx="27" cy="36.500" r="1"/></g>')
+                  '<g class="dot"><circle cx="27" cy="24.500" r="1"/><circle cx="27" cy="30.500" r="1"/><circle cx="27" cy="36.500" r="1"/></g>'),
+    # a dinner jacket: bow tie, shawl lapels, one button, a pocket square
+    'tuxedo': icon('<path d="M17.5 6.500L9.500 10Q7 11.200 6.500 14L3.500 37l6 1.200L13 21V42.500H35V21l3.500 17.200 6-1.200L41.500 14Q41 11.200 38.500 10L30.500 6.500"/>'
+                   '<path d="M17.500 6.500Q18.500 19 24 28.500 29.500 19 30.500 6.500M17.500 6.500Q12.500 11 13.800 16 16.500 24 24 28.500 31.500 24 34.200 16 35.500 11 30.500 6.500M24 28.500V42.500M30.500 25.500h3"/>'
+                   '<path class="dot" d="M24 10.800L19.200 7.500v6.600zM24 10.800l4.800-3.300v6.600z"/><circle class="dot" cx="26.300" cy="31.500" r="1"/>'),
+    # a long tunic: band collar, buttoned placket, side slits
+    'kurta': icon('<path d="M20 3.500L14.500 6Q12.300 7 11.700 9.300L7 29.500l4.600 1.200L16.300 16 14.300 45h19.400L31.700 16l4.700 14.700L41 29.500 36.300 9.300Q35.700 7 33.500 6L28 3.500"/>'
+                  '<path d="M20 3.500Q24 5.800 28 3.500M20 3.500l.4 3Q24 8.800 27.600 6.500L28 3.500M22 7.800V21.500l2 2.200 2-2.200V7.800M17.400 45l.6-11M30.600 45L30 34M7.800 26.300l4.700 1.300M40.200 26.300l-4.700 1.300"/>'
+                  '<g class="dot"><circle cx="24" cy="11.500" r=".85"/><circle cx="24" cy="15.300" r=".85"/><circle cx="24" cy="19.100" r=".85"/></g>'),
+}
 PIN_ICON = icon('<path d="M24 43C17 33.500 11.500 26.500 11.500 18.500a12.500 12.500 0 0 1 25 0C36.500 26.500 31 33.500 24 43z"/><circle cx="24" cy="18.500" r="4.500"/>')
 
 
@@ -137,7 +148,7 @@ def facts(day, *wanted):
               + (f'<br>{e["address"]}' if e['address'] else '') for e in events}
     dress = day['dress'] + (f'<br><a href="{day["pinterest"]}" target="_blank" rel="noopener">Outfit inspiration</a>' if day['pinterest'] else '')
     every = dict(date=('Date', calendar_icon(day['date']), day['date']), time=('Time', clock_icon(day['time']), day['time']),
-                 dress=('Dress code', SHIRT_ICON, dress), where=('Where', PIN_ICON, '<br>'.join(venues.values())))
+                 dress=('Dress code', CLOTHES[day['dress_icon']], dress), where=('Where', PIN_ICON, '<br>'.join(venues.values())))
     return '<ul class="facts">' + ''.join(
         f'<li>{art}<div><span class="unseen">{label}: </span>{words}</div></li>' for label, art, words in (every[w] for w in wanted)) + '</ul>'
 
