@@ -99,12 +99,12 @@
     }
 
     .event {
-      font-size: 5.5cqw;
-      line-height: 0.92;  /* centres Zaslia's capitals in the printed ovals */
+      font-size: 6.4cqw;
+      line-height: 0.8;  /* centres Zaslia's capitals in the printed ovals */
       font-weight: 600;
-      letter-spacing: 0.08em;
       white-space: nowrap;
       font-family: var(--caps);
+      word-spacing: 0.18em;
       text-transform: uppercase;
     }
 
@@ -114,14 +114,18 @@
       right: 0;
       top: 78.5%;
       text-align: center;
-      font-size: 3.3cqw;
-      line-height: 0.93;
-      letter-spacing: 0.08em;
+      font-size: 3.9cqw;
+      line-height: 0.8;
       -webkit-text-stroke: 0.02em;  /* a touch heavier: Zaslia is very fine at small sizes */
       font-family: var(--caps);
+      word-spacing: 0.18em;
       text-transform: uppercase;
       opacity: 0.92;
     }
+
+    /* long lines, kept clear of the corner flowers */
+    .event.long { font-size: 5.6cqw; }
+    .venue.long { font-size: 3.6cqw; }
 
     .names {
       position: absolute;
@@ -131,15 +135,14 @@
       text-align: center;
       font-size: 3.6cqw;
       font-weight: 500;
-      letter-spacing: 0.3em;
       font-family: var(--caps);
+      word-spacing: 0.18em;
       text-transform: uppercase;
     }
 
     .names.cover {
       top: 84%;
-      font-size: 4.8cqw;
-      letter-spacing: 0.2em;
+      font-size: 6.4cqw;
     }
 
     .nav {
@@ -323,9 +326,9 @@
         paper.innerHTML = `
           <svg viewBox="0 0 1000 ${H}" preserveAspectRatio="none" aria-hidden="true">${art}</svg>
           ${page.event ? `<div class="words" style="top:${(185 / H) * 100}%">
-            <div class="event">${page.event}</div>
+            <div class="event${page.event.length > 14 ? ' long' : ''}">${page.event}</div>
           </div>` : ''}
-          ${page.venue ? `<div class="venue" style="top:${((H - 215) / H) * 100}%">${page.venue}</div>` : ''}
+          ${page.venue ? `<div class="venue${page.venue.length > 20 ? ' long' : ''}" style="top:${((H - 215) / H) * 100}%">${page.venue}</div>` : ''}
           ${page.event ? '' : `<div class="names cover" style="top:${((H - 160) / H) * 100}%">${NAMES}</div>`}`;
 
         sheet.appendChild(paper);

@@ -1,5 +1,7 @@
 /* Zaslia Regular, used for everything set in capitals (invitation and website).
    Free for personal use, including embedding in a personal website. Don't modify the font file.
+   Its joined letters (AS, CO, LI, HE, DA...) are automatic, but any letter-spacing makes browsers turn them off,
+   so text in this font must keep letter-spacing at 0 (word-spacing is fine).
    It has one weight; claiming the whole range stops browsers from faking a bold. */
 @font-face {
   font-family: 'Zaslia';
