@@ -43,7 +43,7 @@ def fan(x, y, r, blades=13):
         art.stroke('fine', bow((x, y), (x + size * .6 * cos(a), y + size * .6 * sin(a) - 3), (x + size * cos(a), y + size * sin(a) + size * .1)))
 
 
-for spot in ((262, 270, 36), (232, 291, 27), (296, 291, 27), (926, 266, 38), (966, 291, 28)):
+for spot in ((262, 270, 36), (232, 291, 27), (296, 291, 27)):
     fan(*spot)
 
 
@@ -202,7 +202,7 @@ for s, blooms in ((-1, 78), (1, 62)):
 
 
 # ---------- Kulfi the cat, keeping an eye on the mirror ball from the roof ----------
-kulfi(art, 768, TOP, .3)
+kulfi(art, 766, TOP, .4)
 
 
 # ---------- the giraffe and its mirror ball ----------
