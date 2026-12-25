@@ -7,7 +7,7 @@ from math import cos, hypot, pi, sin
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-WEIGHTS = ('bold', 'mid', 'fine')
+WEIGHTS = ('bold', 'mid', 'fine', 'figure', 'hair')
 
 
 def curve(pts, close=False, steps=8):
@@ -71,8 +71,10 @@ def _thin(pts, tol=.12):
 
 
 class Drawing:
-    def __init__(self, name, label, view):
+    def __init__(self, name, label, view, tolerance=.12, grid=10):
+        """A smaller tolerance and a finer grid (steps per unit) keep tiny things, such as faces, smooth."""
         self.name, self.label, self.view, self.items = name, label, view, []
+        self.tolerance, self.grid = tolerance, grid
 
     def stroke(self, weight, *lines):
         self.items += [(weight, list(pts), None) for pts in lines]
@@ -117,12 +119,12 @@ class Drawing:
             if weight == 'dot':
                 (x, y), r = pts[0], extra
                 if not any(inside(x, y, poly) for poly, _ in covers):
-                    dots.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}"/>')
+                    dots.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r}"/>')
                 continue
             if weight:
                 for run in self._visible(pts, covers):
                     if sum(hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(run, run[1:])) > .8:
-                        paths[weight].append(self._path(_thin(run)))
+                        paths[weight].append(self._path(_thin(run, self.tolerance)))
             if extra:
                 covers.append((extra, _bounds(extra)))
         x, y, w, h = self.view
@@ -130,18 +132,17 @@ class Drawing:
         svg = (f'<svg xmlns="http://www.w3.org/2000/svg" class="venue-art" viewBox="{x} {y} {w} {h}" role="img" aria-label="{self.label}" '
                'fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">'
                f'{art}<g class="dots" fill="currentColor" stroke="none">{"".join(dots)}</g></svg>\n')
-        svg = svg.replace('class="bold"', 'class="bold" stroke-width="1.9"').replace('class="fine"', 'class="fine" stroke-width=".8"')
+        svg = svg.replace('class="bold"', 'class="bold" stroke-width="1.9"').replace('class="fine"', 'class="fine" stroke-width=".8"').replace('class="figure"', 'class="figure" stroke-width=".8"').replace('class="hair"', 'class="hair" stroke-width=".5"')
         out = ROOT / 'venues' / f'{self.name}.svg'
         out.parent.mkdir(exist_ok=True)
         out.write_text(svg)
         print(out.relative_to(ROOT), len(svg) // 1024, 'KB')
 
-    @staticmethod
-    def _path(pts):
-        q = [(round(x * 10), round(y * 10)) for x, y in pts]
+    def _path(self, pts):
+        q = [(round(x * self.grid), round(y * self.grid)) for x, y in pts]
 
         def f(v):
-            return f'{v / 10:g}'
+            return f'{v / self.grid:g}'
         d = f'M{f(q[0][0])} {f(q[0][1])}l'
         d += ' '.join(f'{f(b[0] - a[0])} {f(b[1] - a[1])}' for a, b in zip(q, q[1:]))
         return d.replace(' -', '-')

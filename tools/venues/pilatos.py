@@ -10,10 +10,11 @@ import random
 from math import atan2, cos, hypot, pi, sin, sqrt
 
 from pen import Drawing, bow, box, curve, inside, leaf, ring
+from people import Placed, caroline, suraj
 
 rnd = random.Random(8)
 MID, GROUND, FRONT = 600, 690, 816
-art = Drawing('pilatos', 'Line drawing of the garden front of Casa de Pilatos', (0, 54, 1200, FRONT - 52))
+art = Drawing('pilatos', 'Line drawing of the garden front of Casa de Pilatos', (0, 54, 1200, FRONT - 52), tolerance=.04, grid=100)
 BAY, R_OUT, R_IN = 133, 66.5, 56
 EAVES, FLOOR = 90, 409           # underside of the roof, and the floor of the upper gallery
 SPRING_UP, SPRING_LOW = 224, 530  # where the arches begin
@@ -48,16 +49,24 @@ def bust(x, y, h, weight='fine'):
     art.stroke('fine', curve(p((-.3, .48), (-.1, .3), (.14, .26), (.34, .3)), steps=4))
 
 
-def statue(x, y, h):
-    """A robed marble figure standing on (x, y)."""
-    def p(*pts):
-        return [(x + a * h, y - b * h) for a, b in pts]
-    art.solid('fine', box(x - .15 * h, y - .07 * h, x + .15 * h, y))
-    art.solid('fine', curve(p((-.12, .07), (-.13, .22), (-.11, .4), (-.15, .52), (-.17, .66), (-.14, .77), (-.05, .82), (.05, .82), (.14, .77), (.18, .66), (.17, .5), (.13, .4), (.14, .22), (.12, .07)), steps=4))
-    art.solid('fine', ring(x + .01 * h, y - .9 * h, .055 * h, .07 * h, steps=12)[:-1])
-    art.stroke('fine', *[curve(p(*f), steps=4) for f in (
-        ((-.13, .72), (-.02, .6), (.1, .55), (.16, .56)), ((-.15, .58), (0, .48), (.15, .46)), ((.02, .46), (.05, .3), (.03, .08)),
-        ((-.06, .45), (-.04, .28), (-.07, .08)), ((.1, .44), (.1, .25), (.09, .08)))])
+def statue(x, y, size):
+    """A robed marble figure on a plinth, about 200 units tall before scaling."""
+    p = Placed(art, x, y, size)
+    p.solid('fine', box(-34, -12, 34, 0))
+    p.solid('fine', curve([(-4, -178), (-14, -173), (-18, -163), (-13, -143), (-12, -125), (-18, -103), (-19, -70), (-21, -40), (-24, -12)], steps=5)
+            + curve([(24, -12), (20, -48), (21, -88), (17, -107), (12, -125), (14, -145), (18, -163), (14, -173), (4, -178)], steps=5))
+    p.stroke('hair', *[curve(f, steps=5) for f in (
+        [(-12, -127), (0, -124), (12, -127)], [(-12, -123), (0, -120), (12, -123)], [(-9, -174), (-2, -156), (10, -146)], [(-3, -177), (4, -163), (13, -156)],
+        [(-14, -160), (-8, -146), (-7, -129)], [(-5, -119), (-10, -108), (-17, -102)], [(-2, -92), (-7, -55), (-11, -14)], [(3, -96), (2, -55), (0, -14)],
+        [(9, -90), (10, -55), (10, -14)], [(15, -84), (16, -50), (18, -14)], [(-11, -92), (-14, -60), (-18, -14)])])
+    p.stroke('fine', curve([(-19, -98), (-12, -90), (-6, -96), (1, -100), (8, -92), (14, -94), (20, -84)], steps=5))
+    p.solid('fine', curve([(-14, -173), (-21, -166), (-25, -146), (-26, -124), (-23, -104), (-20, -98), (-17, -104), (-19, -124), (-17, -144), (-13, -158)], steps=5))
+    p.solid('fine', curve([(14, -173), (22, -165), (27, -149), (28, -136), (22, -131), (8, -139), (1, -146), (3, -151), (12, -146), (19, -142), (17, -152), (13, -160)], steps=5))
+    p.solid('fine', [(-4, -186), (4, -186), (5, -175), (-5, -175)])
+    p.solid('fine', ring(0, -194, 9, 11.5, steps=24)[:-1])
+    p.solid('fine', curve([(-9.6, -190), (-11.4, -199), (-7, -208), (0, -210), (7, -208), (11.4, -199), (9.6, -190), (6.6, -199), (0, -203), (-6.6, -199)], close=True, steps=5)[:-1])
+    p.stroke('hair', curve([(-9, -201), (0, -207), (9, -201)], steps=5), bow((-1, -190), (0, -189), (1, -190)), bow((-2.6, -186.6), (0, -185.6), (2.6, -186.6)), bow((-6, -194), (-3.8, -195.4), (-1.8, -194)),
+             bow((6, -194), (3.8, -195.4), (1.8, -194)))
 
 
 def roundel(x, y, r):
@@ -105,11 +114,15 @@ for k, x in enumerate(BAYS):
     # downstairs: the same, with a statue in a niche
     level('fine', x - 62, x + 62, 492, 497)
     art.stroke('fine', [(x - 46, GROUND)] + ring(x, 550, 46, start=-pi, end=0, steps=24) + [(x + 46, GROUND)])
-    roundel(x, 540, 15)
-    level('fine', x - 62, x + 62, 674)
-    outline('fine', box(x - 24, 576, x + 24, 670), box(x - 27, 571, x + 27, 576))
-    art.stroke('fine', [(x - 15, 664)] + ring(x, 598, 15, start=-pi, end=0, steps=16) + [(x + 15, 664), (x - 15, 664)])
-    statue(x, 663, 68)
+    roundel(x, 529, 14)
+    level('fine', x - 62, x + 62, 676)
+    outline('fine', box(x - 30, 558, x + 30, 684), box(x - 33, 553, x + 33, 558))
+    art.stroke('fine', [(x - 25, 681)] + ring(x, 588, 25, start=-pi, end=0, steps=20) + [(x + 25, 681), (x - 25, 681)])
+    if k == 1:
+        statue(x, 681, .52)
+    else:                                       # Suraj and Caroline stand where the other two statues would be
+        art.solid('fine', box(x - 17, 675, x + 17, 681))
+        suraj(art, x, 675, .49) if k == 0 else caroline(art, x, 675, .53)
 
 
 def arcade(spring, top):
