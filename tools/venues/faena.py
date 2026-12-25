@@ -12,7 +12,7 @@ from pen import Drawing, bow, box, curve, foliage, leaf, ring
 from pets import kulfi
 
 rnd = random.Random(21)
-art = Drawing('faena', 'Line drawing of the entrance to Faena River Club', (0, 92, 1200, 652), scraps=5)
+art = Drawing('faena', 'Line drawing of the entrance to Faena River Club', (0, 92, 1200, 652), tolerance=.06, grid=20, scraps=5)
 BASE, TOP = 640, 300
 CORNICE, FRIEZE, BEAM = TOP + 24, TOP + 80, TOP + 94     # undersides of the cornice, the crisscross band and the beam
 GROUND = 738
@@ -201,7 +201,7 @@ for s, blooms in ((-1, 44), (1, 36)):
 
 
 # ---------- Kulfi the cat, keeping an eye on the mirror ball from the roof ----------
-kulfi(art, 766, TOP, .4)
+kulfi(art, 772, TOP)
 
 
 # ---------- the giraffe and its mirror ball ----------
