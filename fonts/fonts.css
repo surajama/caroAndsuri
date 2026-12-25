@@ -10,8 +10,8 @@
   font-display: swap;
 }
 
-/* Everything else is Montserrat, loaded from Google Fonts by each page. */
+/* Everything else is Ysabeau, loaded from Google Fonts by each page. */
 :root {
   --caps: 'Zaslia', Georgia, serif;
-  --text: 'Montserrat', 'Helvetica Neue', Arial, sans-serif;
+  --text: 'Ysabeau', 'Gill Sans', 'Helvetica Neue', sans-serif;
 }

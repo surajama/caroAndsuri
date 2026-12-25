@@ -23,10 +23,10 @@ body {
   background-color: var(--cream);
   color: var(--brown);
   font-family: var(--text);
-  font-size: clamp(0.97rem, 0.93rem + 0.17vw, 1.06rem);
+  font-size: clamp(1.17rem, 1.12rem + 0.2vw, 1.27rem);
   font-weight: 400;
   font-variant-numeric: lining-nums;
-  line-height: 1.65;
+  line-height: 1.55;
   overflow-x: hidden;
 }
 
@@ -121,7 +121,7 @@ p { max-width: 62ch; text-wrap: pretty; }
   padding: 0 0.6em 0.1em;
   border-radius: 99px;
   background: var(--cream);
-  font-size: 0.72rem;
+  font-size: 0.86rem;
   font-weight: 600;
   line-height: 1.7;
   box-shadow: 0 1px 3px rgba(20, 10, 5, 0.35);
@@ -219,7 +219,7 @@ p { max-width: 62ch; text-wrap: pretty; }
 .day-card em { display: block; color: var(--read); margin-bottom: 0.5em; font-size: 1.05em; font-weight: 500; line-height: 1.35; }
 
 .rsvp-band { background-color: var(--brown); color: var(--cream); text-align: center; padding: clamp(56px, 8vw, 96px) var(--gutter); }
-.rsvp-band h2 { font-family: inherit; font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.75rem); font-weight: 500; text-transform: none; word-spacing: 0; margin-bottom: 0.9em; }
+.rsvp-band h2 { font-family: inherit; font-size: clamp(1.5rem, 1.26rem + 1.08vw, 2.1rem); font-weight: 500; text-transform: none; word-spacing: 0; margin-bottom: 0.9em; }
 
 /* ---------- Schedule overview ---------- */
 .day-row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 9fr); background-color: var(--paper); color: var(--ink); box-shadow: var(--shadow); }
@@ -253,7 +253,7 @@ p { max-width: 62ch; text-wrap: pretty; }
 .event-title { position: sticky; top: 40px; display: flex; flex-direction: column; align-items: center; gap: 26px; text-align: center; }
 .event-title .cut { width: min(300px, 62vw); }
 
-.event-title .where { color: var(--read); font-family: var(--caps); letter-spacing: 0; word-spacing: 0.2em; text-transform: uppercase; font-size: 1.65em; line-height: 1.2; -webkit-text-stroke: 0.02em; /* a touch heavier: Zaslia is very fine at small sizes */ font-weight: 600; }
+.event-title .where { color: var(--read); font-family: var(--caps); letter-spacing: 0; word-spacing: 0.2em; text-transform: uppercase; font-size: 1.37em; line-height: 1.2; -webkit-text-stroke: 0.02em; /* a touch heavier: Zaslia is very fine at small sizes */ font-weight: 600; }
 
 .details { background-color: var(--cream); color: var(--brown); padding: clamp(26px, 4vw, 44px); box-shadow: var(--shadow); }
 .details dl { margin-top: 1.1em; }
