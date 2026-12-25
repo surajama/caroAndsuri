@@ -91,11 +91,12 @@
       bottom: max(5dvh, 24px);
       text-align: center;
       color: #fff;
-      font-family: 'Ysabeau', 'Gill Sans', 'Helvetica Neue', sans-serif;
-      font-style: italic;
-      font-size: clamp(17px, 2.5dvh, 23px);
-      font-weight: 500;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75), 0 0 2px rgba(0, 0, 0, 0.6);
+      font-family: 'Zaslia', Georgia, serif; /* letter-spacing must stay at 0: see fonts/fonts.css */
+      font-size: clamp(28px, 6.6dvh, 62px);
+      line-height: 1.1;
+      word-spacing: 0.16em;
+      -webkit-text-stroke: 0.5px #fff; /* its hairlines vanish over the pale glass */
+      text-shadow: 0 0 3px rgba(45, 20, 5, 0.9), 0 1px 8px rgba(45, 20, 5, 0.85), 0 0 22px rgba(45, 20, 5, 0.8);
       opacity: 0;
       pointer-events: none;
       transition: opacity 1.2s ease;
@@ -107,7 +108,7 @@
     }
 
     @keyframes hint-breathe {
-      50% { opacity: 0.55; }
+      50% { opacity: 0.72; }
     }
 
     body.leaving {
@@ -620,10 +621,10 @@
     const INVITE_LINK = true;
     if (INVITE_LINK) {
       document.head.insertAdjacentHTML('beforeend',
-        '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ysabeau:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">');
+        '<link rel="stylesheet" href="fonts/fonts.css">');
       const hint = document.createElement('div');
       hint.className = 'enter-hint';
-      hint.textContent = 'Tap to open the invitation';
+      hint.textContent = 'OPEN ME';
       document.body.appendChild(hint);
       let ready = false;
       setTimeout(() => { ready = true; hint.classList.add('shown'); }, (END + 0.4) * 1000);
