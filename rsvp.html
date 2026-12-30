@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>RSVP · Caro &amp; Suri</title>
+  <link rel="icon" href="logo.svg?v=872c8fe7">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Ysabeau:ital,wght@0,400;0,500;0,600;1,400;1,500&amp;family=Encode+Sans+Expanded:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="fonts/fonts.css?v=d47f4924">
+  <link rel="stylesheet" href="site.css?v=0d144ef6">
+</head>
+<body class="paper rsvp-page" style="--on-top: var(--cream)">
+  <a class="wordmark" href="home.html">Caro <span class="amp">&amp;</span> Suri</a>
+  <nav class="logo-menu" aria-label="Pages">
+    <button type="button" class="logo-button" aria-expanded="false" aria-controls="menu-panel">
+      <img src="logo.svg?v=872c8fe7" alt="" width="68" height="68"><span class="logo-word">Menu</span>
+    </button>
+    <div class="menu-bubble"><div class="menu-panel paper" id="menu-panel" inert><ul><li><a href="home.html">Home</a></li><li><a href="schedule.html">Schedule</a><ul><li><a href="schedule-friday.html">Friday</a></li><li><a href="schedule-saturday.html">Saturday</a></li><li><a href="schedule-sunday.html">Sunday</a></li></ul></li><li><a href="travel.html">Travel <span class="amp">&amp;</span> Accommodations</a></li><li><a href="guide.html">Explore Sevilla</a></li><li><a href="story.html">Our Story</a></li><li><a href="photos.html">Engagement Photos</a></li><li><a href="faq.html">FAQ</a></li><li><a href="rsvp.html" aria-current="page">RSVP</a></li></ul></div></div>
+  </nav>
+  <main>
+    <header class="masthead paper" style="--paper: var(--brown); --ink: var(--cream); --read: var(--cream)">
+      <div class="wrap"><h1>RSVP</h1></div>
+    </header>
+    <div class="body wrap">
+      <p class="lede">Please kindly reply by <span class="whole">January 31, 2027.</span></p>
+      <form class="rsvp-form" data-endpoint="https://script.google.com/macros/s/AKfycbw-WRS3TTdE43nbwjnNLzy-8IRQmbApyRyBup-Su17PIL6lr3rv_Mo5apF1Fval0hA/exec">
+        <label>Your email<input type="email" name="email" autocomplete="email" maxlength="200" required></label>
+        <label>Who are you replying for?<select name="size"><option value="1">Just me</option><option value="2">2 people, including me</option><option value="3">3 people, including me</option><option value="4">4 people, including me</option><option value="5">5 people, including me</option><option value="6">6 people, including me</option></select></label>
+        <div class="guests"></div>
+        <fieldset class="song" hidden disabled><label>A song that will get you dancing<input name="song" maxlength="200"></label></fieldset>
+        <label class="passcode">Passcode<input name="passcode" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="60" required></label>
+        <div class="form-problem" role="alert"></div>
+        <button class="button" type="submit">Send RSVP</button>
+        <p class="form-note" role="status"></p>
+      </form>
+      <div class="thanks" tabindex="-1" hidden></div>
+      <template id="guest">
+        <fieldset class="guest">
+          <legend></legend>
+          <label>Full name<input data-field="name" maxlength="120" required></label>
+          <fieldset><legend>Will <span class="who"></span> be joining us?</legend>
+            <label class="choice"><input type="radio" data-field="attending" value="yes" required> <span><span class="says">I will</span> be there to celebrate</span></label>
+            <label class="choice"><input type="radio" data-field="attending" value="no"> <span><span class="says">I will</span> be toasting you from afar</span></label></fieldset>
+          <fieldset data-when="attending" hidden disabled><legend>Dinner at Saturday’s Andalusian Reception</legend>
+            <label class="choice child"><input type="checkbox" data-field="child" value="Children’s menu"> <span>This guest is a child and would like the children’s menu</span></label>
+            <fieldset class="courses"><fieldset class="course"><legend>Starter</legend><label class="choice"><input type="radio" data-field="starter" value="Scallops" required> <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M18.8 37.6Q9 36.500 5.13 31.99A4.3 4.3 0 0 1 5.26 23.04A4.3 4.3 0 0 1 10.02 14.48A4.3 4.3 0 0 1 18.81 9.21A4.3 4.3 0 0 1 29.19 9.21A4.3 4.3 0 0 1 37.98 14.48A4.3 4.3 0 0 1 42.74 23.04A4.3 4.3 0 0 1 42.87 31.99Q39 36.500 29.200 37.600"/><path d="M18.800 37.600L14.800 38.600 16.200 42.800Q24 44.300 31.800 42.800L33.200 38.600 29.200 37.600Q24 35.800 18.800 37.600z"/><path d="M18.44 34.97L7.63 25.19M20.40 33.42L11.56 17.28M22.75 32.60L19.34 12.37M25.25 32.60L28.66 12.37M27.60 33.42L36.44 17.28M29.56 34.97L40.37 25.19"/></svg><span>Scallops</span></label><label class="choice"><input type="radio" data-field="starter" value="Pumpkin" required> <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 16.500C18.500 16.500 16.500 22 16.500 28.500S18.500 40.500 24 40.500 31.500 35 31.500 28.500 29.500 16.500 24 16.500z"/><path d="M20.500 17.800C15.500 14.500 5 17.500 5 28.500S14.500 42 20.500 39.200M27.500 17.800C32.500 14.500 43 17.500 43 28.500S33.500 42 27.500 39.200"/><path d="M14.800 17.200C10.800 21 10.300 35 14.800 39.800M33.200 17.200C37.200 21 37.700 35 33.200 39.800"/><path d="M22.300 16.500C22.800 12.500 21.500 9.500 19 7.500L22.500 5.500C25.500 8.500 26.300 12.500 25.900 16.500"/><path d="M26 12.500C29 8.500 33 8 34.500 10.500S32 14.500 31.500 12 35.500 8.500 39 10.500"/></svg><span>Pumpkin</span></label></fieldset><fieldset class="course"><legend>Main</legend><label class="choice"><input type="radio" data-field="main" value="Lamb" required> <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M16.60 17.20A3.4 3.4 0 0 1 21.00 13.80A3.4 3.4 0 0 1 26.60 13.00A3.4 3.4 0 0 1 32.40 13.80A3.4 3.4 0 0 1 37.40 17.00A3.4 3.4 0 0 1 40.20 22.00A3.4 3.4 0 0 1 39.00 27.60A3.4 3.4 0 0 1 34.60 31.20A3.4 3.4 0 0 1 29.00 32.40A3.4 3.4 0 0 1 23.20 32.20A3.4 3.4 0 0 1 18.00 29.80A3.4 3.4 0 0 1 15.20 25.00"/><path d="M16.600 17.200C15 14 11.800 13.300 9.800 15.200 7.600 17.300 5.600 20 4.700 22.300 4 24.400 5.300 25.700 7.300 25.700 10.200 25.700 13 25.500 15.200 25"/><path d="M13.600 17.900C16.200 16.600 19.200 17.500 20.600 20.200 17.800 21.700 14.700 20.900 13.600 17.900z"/><path d="M20.200 34V42h3.200V34.800M32 34.500V42h3.200V32.600M27 35v4.800M38.400 30.400v8"/><circle class="dot" cx="9.800" cy="19.600" r=".9"/></svg><span>Lamb</span></label><label class="choice"><input type="radio" data-field="main" value="Turbot" required> <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 25C9 20 14.500 11.500 24 11.500S35.500 20 38 24.200C35.500 29 33 38.500 24 38.500S9 30 4 25z"/><path d="M10.500 17.800Q14 7 24.500 6.500 34.500 8 36 20.200M10.500 31.800Q14 42.500 24.500 43.500 34.500 42 36 28.800"/><path d="M38 24.200Q41 20.500 45 18.500 43.500 24.500 45 30.500 41 28.500 38 24.200"/><path d="M14.800 17.500Q19 24.500 14.800 32M19 25Q28 21.500 38 24.200"/><circle cx="11.800" cy="21.300" r="1.300"/><circle class="dot" cx="10.500" cy="25.300" r=".9"/></svg><span>Turbot</span></label><label class="choice"><input type="radio" data-field="main" value="Aubergine tortelloni" required> <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M12.800 10.200C8 10.500 3 15 2.800 21.500 2.600 27 6 30.500 10 29.500 15.500 28 15 21.500 18.600 16.200"/><path d="M12.800 10.200C14 11.200 14.200 12.300 13.900 13.700 15.500 13.500 16.500 14 17 15.300 17.500 15.900 18 16.200 18.600 16.200 19.800 13.500 19 10.500 17.200 9.200 15.800 8.500 14 8.800 12.800 10.200zM17.200 9.200Q18.200 7 20.600 5.800"/><g transform="translate(16.40 16.80) scale(0.7)" stroke-width="1.64"><path d="M9 25C12 14 18 8.500 24 5 30 8.500 36 14 39 25M14.200 22.800C16.700 15.800 20 12.500 24 10 28 12.500 31.300 15.800 33.800 22.800M9 25Q24 17.500 39 25"/><path d="M9 25C2.500 28.500 3 38 10.500 40.500 18 43 26 40 31 34.500 27 30.500 21 30.500 17 34M39 25C45.500 28.500 45 38 37.500 40.500 32.500 42.200 27 41.500 22.700 39.800"/></g></svg><span>Aubergine tortelloni</span></label></fieldset><fieldset class="course"><legend>Dessert</legend><label class="choice"><input type="radio" data-field="dessert" value="Strawberry" required> <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M12 14.800C9.400 16.300 8.300 19.200 8.500 22.500 9 31.500 17.500 40.500 24 43.500 30.500 40.500 39 31.500 39.500 22.500 39.700 19.200 38.600 16.300 36 14.800"/><path d="M24 11.500C19.500 10.300 15 11.300 12 14.800 14 16.800 16.500 17.300 19 16.700 18 18.800 18 20.600 18.800 22.400 21 21.300 22.500 19.600 23 17.500H25C25.500 19.600 27 21.300 29.200 22.400 30 20.600 30 18.800 29 16.700 31.500 17.300 34 16.800 36 14.800 33 11.300 28.500 10.300 24 11.500zM24 11.500Q23.800 7.500 26.500 4.500"/><path d="M14.200 23.500v1.800M24 25.500v1.800M33.800 23.500v1.800M18.800 29.500v1.800M29.200 29.500v1.800M24 35v1.800"/></svg><span>Strawberry</span></label><label class="choice"><input type="radio" data-field="dessert" value="Chocolate" required> <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(14 24 24)"><path d="M13 21.800V5.500H35V21.800M13 14H35M20.300 5.500V23M27.700 5.500V23"/><path d="M10.500 24L13.300 21.500 16 24 18.700 21.500 21.300 24 24 21.500 26.700 24 29.300 21.500 32 24 34.700 21.500 37.500 24V43H10.500zM10.500 37.500h27"/></g></svg><span>Chocolate</span></label></fieldset></fieldset></fieldset>
+          <fieldset data-when="attending" hidden disabled><label>Dietary requirements or allergies<textarea data-field="dietary" rows="2" maxlength="500"></textarea></label></fieldset>
+        </fieldset>
+      </template>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <a class="small-caps" href="index.html?intro">See the invitation again</a>
+    </div>
+  </footer>
+  <script src="invite-art.js?v=5905f4a2"></script>
+  <script src="site.js?v=40e28b7d"></script>
+</body>
+</html>

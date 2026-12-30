@@ -1,0 +1,4 @@
+# the font as downloaded; the site uses fonts/Zaslia-Regular.otf
+fonts/*.zip
+.DS_Store
+exports/

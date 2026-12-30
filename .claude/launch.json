@@ -1,0 +1,14 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "wedding-site",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-c",
+        "import runpy, socketserver, sys; socketserver.TCPServer.request_queue_size = 128; sys.argv = ['http.server', '8123']; runpy.run_module('http.server', run_name='__main__')"
+      ],
+      "port": 8123
+    }
+  ]
+}

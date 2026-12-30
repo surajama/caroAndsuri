@@ -1,0 +1,416 @@
+"""Draws the garden front of Casa de Pilatos as a fine-line elevation -> venues/pilatos.svg
+
+Usage (from the repo root):  python3 tools/venues/pilatos.py
+
+Proportions are traced from Caroline's own photograph taken along the garden path. The trees hide most of the ground
+floor there, so its two outer arches are matched to the middle one, and details come from her other garden photographs.
+The fountain and benches do stand in front of this side, but are drawn closer to it than they really are.
+"""
+import random
+from math import cos, pi, sin
+
+from pen import Drawing, bow, box, curve, foliage, ring
+from people import caroline, ekta, suraj
+
+rnd = random.Random(8)
+MID, GROUND, FRONT = 600, 690, 816
+art = Drawing('pilatos', 'Line drawing of the garden front of Casa de Pilatos', (0, 54, 1200, FRONT - 52), tolerance=.04, grid=100)
+BAY, R_OUT, R_IN = 133, 66.5, 56
+EAVES, FLOOR = 90, 409           # underside of the roof, and the floor of the upper gallery
+SPRING_UP, SPRING_LOW = 224, 530  # where the arches begin
+BAYS = [MID + k * BAY for k in (-1, 0, 1)]
+WING = (202, 450)                 # the wings either side, measured from the middle
+
+
+def outline(weight, *shapes):
+    art.stroke(weight, *[list(s) + [s[0]] for s in shapes])
+
+
+def level(weight, x0, x1, *heights):
+    art.stroke(weight, *[[(x0, y), (x1, y)] for y in heights])
+
+
+def both(x0, x1):
+    """The same stretch on the left and on the right of the middle."""
+    return [(-1, MID - x1, MID - x0), (1, MID + x0, MID + x1)]
+
+
+def moulding(x0, x1, y0, y1, out, weight='mid'):
+    art.solid(weight, box(x0 - out, y0, x1 + out, y1))
+
+
+# ---------- little sculptures ----------
+def bust(x, y, h, weight='fine'):
+    """Head and shoulders, standing on (x, y)."""
+    def p(*pts):
+        return [(x + a * h, y - b * h) for a, b in pts]
+    art.solid(weight, curve(p((-.12, 0), (-.2, .12), (-.4, .24), (-.42, .4), (-.3, .5), (-.12, .56), (-.11, .64), (.11, .64), (.12, .56), (.3, .5), (.42, .4), (.4, .24), (.2, .12), (.12, 0)), steps=4))
+    art.solid(weight, ring(x, y - .8 * h, .17 * h, .21 * h, steps=14)[:-1])
+    art.stroke('fine', curve(p((-.3, .48), (-.1, .3), (.14, .26), (.34, .3)), steps=4))
+
+
+def roundel(x, y, r):
+    outline('fine', ring(x, y, r, steps=28)[:-1], ring(x, y, r - 2.6, steps=28)[:-1])
+    bust(x, y + r * .66, r * 1.3)
+    art.solid('fine', [(x - 4, y + r), (x + 4, y + r), (x + 2, y + r + 7), (x - 2, y + r + 7)])
+
+
+# ---------- terracotta terrace ----------
+F0 = GROUND + 7
+
+
+def on_floor(u, v):
+    """u: across, -1 to 1; v: 0 at the building, 1 at the front edge."""
+    return MID + u * (490 + 92 * v), F0 + (FRONT - 2 - F0) * v
+
+
+HALF, ROWS, COLS = .52, 5, 26
+du, dv = 2 * HALF / COLS, 1 / ROWS
+for k in range(-ROWS, COLS):
+    for s in (-1, 1):
+        a, b = max(0, -k), min(ROWS, COLS - k)
+        art.stroke('fine', [on_floor(s * (-HALF + (k + a) * du), a * dv), on_floor(s * (-HALF + (k + b) * du), b * dv)])
+for i in range(1, COLS):
+    for j in range(1, ROWS):
+        if (i + j) % 2 == 0:                     # small painted tiles set between the terracotta ones
+            u, v = -HALF + i * du, j * dv
+            art.solid('fine', [on_floor(u - du * .3, v), on_floor(u, v - dv * .3), on_floor(u + du * .3, v), on_floor(u, v + dv * .3)])
+art.stroke('mid', [on_floor(-1, 1), on_floor(1, 1)])
+
+# ---------- walls, and what can be seen inside the two galleries ----------
+art.solid('mid', box(MID - WING[1], EAVES, MID + WING[1], GROUND))
+for k, x in enumerate(BAYS):
+    # upstairs: a blind arch, a bust in a roundel, and a door
+    level('fine', x - 62, x + 62, 206, 211)
+    art.stroke('fine', [(x - 46, FLOOR)] + ring(x, 263, 46, start=-pi, end=0, steps=24) + [(x + 46, FLOOR)])
+    roundel(x, 262, 16)
+    wide, top = (33, 316) if k == 1 else (23, 316)
+    outline('fine', box(x - wide, top + 5, x + wide, FLOOR), box(x - wide - 4, top, x + wide + 4, top + 5))
+    if k == 1:
+        outline('fine', box(x - 24, 332, x + 24, FLOOR))
+        art.stroke('fine', [(x, 332), (x, FLOOR)], [(x - 24, 356), (x + 24, 356)])
+    else:
+        art.stroke('fine', [(x - 12, FLOOR)] + ring(x, 344, 12, start=-pi, end=0, steps=14) + [(x + 12, FLOOR)], [(x, 332), (x, FLOOR)])
+    # downstairs: the same, with a figure in a niche
+    level('fine', x - 62, x + 62, 492, 497)
+    art.stroke('fine', [(x - 46, GROUND)] + ring(x, 550, 46, start=-pi, end=0, steps=24) + [(x + 46, GROUND)])
+    roundel(x, 529, 14)
+    level('fine', x - 62, x + 62, 676)
+    outline('fine', box(x - 30, 558, x + 30, 684), box(x - 33, 553, x + 33, 558))
+    art.stroke('fine', [(x - 25, 681)] + ring(x, 588, 25, start=-pi, end=0, steps=20) + [(x + 25, 681), (x - 25, 681)])
+    # the couple and their officiant stand where the statues would be
+    art.solid('fine', box(x - 17, 675, x + 17, 681))
+    figure, size = ((suraj, .52), (ekta, .515), (caroline, .53))[k]
+    figure(art, x, 675, size)
+
+
+def arcade(spring, top):
+    """Three arches in the wall, open below."""
+    for x in BAYS:
+        art.solid(None, [(x - BAY / 2, top), (x + BAY / 2, top), (x + BAY / 2, spring)] + ring(x, spring, R_IN, start=0, end=-pi, steps=36) + [(x - BAY / 2, spring)])
+        art.stroke('bold', ring(x, spring, R_IN, start=-pi, end=0))
+        art.stroke('mid', ring(x, spring, R_OUT, start=-pi, end=0))
+        art.stroke('fine', ring(x, spring, R_IN + 3.5, start=-pi, end=0))
+
+
+arcade(SPRING_UP, 140)
+arcade(SPRING_LOW, 464)
+
+
+# ---------- columns ----------
+def fine_column(x):
+    """Upstairs: slender, with a leafy capital."""
+    art.solid('mid', box(x - 9, 372, x + 9, FLOOR))
+    outline('fine', box(x - 5.5, 378, x + 5.5, FLOOR - 6))
+    art.solid('mid', box(x - 10.5, 368, x + 10.5, 372))
+    art.solid('mid', box(x - 8, 362, x + 8, 368))
+    art.solid('mid', [(x - 5.4, 249), (x + 5.4, 249), (x + 6.4, 362), (x - 6.4, 362)])
+    art.solid('mid', [(x - 6, 249), (x + 6, 249), (x + 10, 230), (x - 10, 230)])
+    for s in (-1, 1):
+        art.stroke('fine', curve([(x, 248), (x + s * 3, 239), (x + s * 7, 235), (x + s * 9, 238), (x + s * 7, 240)], steps=4))
+    art.solid('mid', box(x - 11.5, SPRING_UP, x + 11.5, 230))
+
+
+def stout_column(x):
+    """Downstairs: on a tall pedestal, with a plain capital."""
+    art.solid('mid', box(x - 13, 652, x + 13, GROUND))
+    outline('fine', box(x - 8.5, 658, x + 8.5, GROUND - 7))
+    art.solid('mid', box(x - 15.5, 647, x + 15.5, 652))
+    art.solid('mid', box(x - 11, 640, x + 11, 647))
+    art.solid('mid', [(x - 7.5, 548), (x + 7.5, 548), (x + 8.8, 640), (x - 8.8, 640)])
+    art.solid('mid', box(x - 9, 543, x + 9, 548))
+    art.solid('mid', [(x - 9, 543), (x + 9, 543), (x + 12, 536), (x - 12, 536)])
+    art.solid('mid', box(x - 13.5, SPRING_LOW, x + 13.5, 536))
+
+
+for x in (MID - 1.5 * BAY, MID - .5 * BAY, MID + .5 * BAY, MID + 1.5 * BAY):
+    fine_column(x)
+    stout_column(x)
+for x in (MID - .5 * BAY, MID + .5 * BAY):      # busts between the arches
+    art.solid('fine', [(x - 7, 188), (x + 7, 188), (x + 3, 200), (x - 3, 200)])
+    art.solid('fine', box(x - 9, 184, x + 9, 188))
+    bust(x, 184, 29, 'mid')
+    outline('mid', ring(x, 484, 11.5, steps=24)[:-1])
+    for k in range(7):                          # a shell
+        a = -pi + pi * k / 6
+        art.stroke('fine', [(x + 3 * cos(a), 488 + 3 * sin(a)), (x + 10 * cos(a), 486 + 10 * sin(a))])
+    bust(x, 494, 13)
+    art.solid('fine', [(x - 5, 496), (x + 5, 496), (x + 2, 506), (x - 2, 506)])
+
+# ---------- the wings ----------
+for s, x0, x1 in both(*WING):
+    art.solid('mid', box(x0, EAVES, x1, GROUND))
+    near, far = (x1, x0) if s < 0 else (x0, x1)   # the side towards the arches, and the outer side
+
+    def at(d):
+        """d: distance from the arches."""
+        return near + s * d
+
+    def span(a, b, y0, y1):
+        return box(min(at(a), at(b)), y0, max(at(a), at(b)), y1)
+    # upstairs: two patterned strips with a panel of painted brick between them
+    for a, b in ((5, 48), (200, 243)):
+        outline('fine', span(a, b, 150, 403))
+        for r in range(19):
+            for c in range(3 if r % 2 == 0 else 2):
+                x, y = at(a + (b - a) * ((c + 1) / 4 if r % 2 == 0 else (c + 1.5) / 4)), 160 + r * 12.95
+                outline('fine', [(x - 2.6, y), (x, y - 3.8), (x + 2.6, y), (x, y + 3.8)])
+    outline('mid', span(56, 192, 150, 403))
+    for r in range(22):
+        y, shift = 155.5 + r * 11.2, 0 if r % 2 else 11
+        for c in range(7):
+            a = 60 + shift + c * 22
+            if a + 13 <= 189:
+                outline('fine', span(a, a + 13, y, y + 5.2))
+    art.solid('mid', span(79, 169, 206, 354))                 # window
+    outline('fine', span(84, 164, 214, 349))
+    art.solid('mid', span(74, 174, 199, 206))
+    art.solid('mid', span(94, 154, 225, 339))
+    outline('fine', span(97, 123, 229, 335), span(125, 151, 229, 335))
+    level('fine', min(at(97), at(151)), max(at(97), at(151)), 264, 300)
+    for c in (110, 138):                                      # curtains
+        for d in (-8, -3, 3, 8):
+            art.stroke('fine', curve([(at(c + d * .5), 230), (at(c + d), 262), (at(c + d * 1.15), 334)], steps=3))
+    # downstairs: pairs of pilasters and a tall window
+    for a in (8, 38, 183, 213):
+        art.solid('mid', span(a, a + 24, 476, GROUND))
+        outline('fine', span(a + 5, a + 19, 484, 640))
+        art.solid('mid', span(a - 2, a + 26, 464, 470))
+        art.solid('mid', span(a, a + 24, 470, 476))
+        art.solid('mid', span(a - 2, a + 26, 648, GROUND))
+        outline('fine', span(a + 4, a + 20, 655, GROUND - 7))
+    art.solid('mid', span(84, 164, 504, 650))
+    outline('fine', span(89, 159, 509, 645))
+    art.solid('mid', span(79, 169, 496, 504))
+    outline('mid', span(97, 151, 518, 638))
+    art.stroke('fine', [(at(124), 518), (at(124), 638)], [(at(97), 556), (at(151), 556)], [(at(97), 596), (at(151), 596)])
+    for y in range(486, 686, 10):                             # brickwork
+        for a in (66, 170):
+            b = a + (3 if y % 20 == 6 else 0)
+            art.stroke('fine', [(at(b), y), (at(b + 7), y)])
+
+# ---------- the bands across the front ----------
+L, R = MID - WING[1], MID + WING[1]
+art.solid('mid', box(L, 428, R, 464))
+level('fine', L, R, 459)
+level('mid', L, R, 455)
+n = 33
+for k in range(n):
+    x = L + 14 + (R - L - 28) * k / (n - 1)
+    art.solid('fine', box(x - 7, 431, x + 7, 453))
+    art.stroke('fine', [(x - 2.4, 433), (x - 2.4, 453)], [(x + 2.4, 433), (x + 2.4, 453)])
+moulding(L, R, 421, 428, 5)
+moulding(L, R, 414, 421, 9)
+moulding(L, R, FLOOR, 414, 13)
+art.solid('mid', box(L, 98, R, 141))
+level('fine', L, R, 136, 132)
+for s, x0, x1 in both(*WING):
+    art.solid('mid', box(x0 - 3, 98, x1 + 3, 143))
+    level('fine', x0 - 3, x1 + 3, 138, 133)
+moulding(L, R, 91, 98, 6)
+
+# ---------- the wrought-iron balcony ----------
+x0, x1 = MID - 208, MID + 208
+level('mid', x0, x1, 357, 360)
+level('fine', x0, x1, 402)
+for k in range(41):
+    x = x0 + (x1 - x0) * k / 40
+    art.stroke('mid' if k % 10 == 0 else 'fine', [(x, 360), (x, 402 if k % 10 else FLOOR)])
+    outline('fine', [(x - 1.7, 381), (x, 377), (x + 1.7, 381), (x, 385)])
+
+# ---------- the tiled roof ----------
+x0, x1, n = L - 18, R + 18, 66
+step = (x1 - x0) / n
+art.solid('mid', [(x0 + 12, 66), (x1 - 12, 66), (x1, 84), (x0, 84)])
+for k in range(n + 1):
+    x = x0 + (x1 - x0) * k / n
+    art.stroke('fine', [(x, max(66, 84 - 1.5 * min(x - x0, x1 - x))), (x, 84)])
+for k in range(n):
+    x = x0 + step * (k + .5)
+    art.solid('mid', ring(x, 87, step / 2, 6, start=-pi, end=0, steps=8))
+art.solid('mid', box(x0, 87, x1, 91))
+art.stroke('bold', [(x0 + 12, 66), (x1 - 12, 66)])
+moulding(L, R, GROUND, F0, 14)
+art.stroke('bold', [(L - 14, GROUND), (R + 14, GROUND)])
+
+
+# ---------- the garden ----------
+def clipped(shape, weight='mid'):
+    art.solid(weight, foliage(shape, rnd))
+
+
+def trunk(x, y0, y1, w):
+    art.solid('mid', [(x - w * .8, y0), (x + w * .8, y0), (x + w, y1), (x - w, y1)])
+
+
+def dome(x, top, low, half, foot):
+    """The orange trees, clipped into domes: green leaves, in a heavier line because the green is quieter than the rest."""
+    trunk(x, low - 12, foot, 4)
+    h = low - 14 - top
+    with art.coloured('olive'):
+        clipped([(x + half * cos(a), low - 14 + h * sin(a)) for a in (-pi + pi * k / 30 for k in range(31))]
+                + [(x + half * .9, low - 5), (x + half * .5, low), (x - half * .5, low), (x - half * .9, low - 5)], 'bold')
+
+
+def ball(x, y, r, foot):
+    trunk(x, y + r - 4, foot, 2.4)
+    clipped(ring(x, y, r, start=-pi, end=pi, steps=30)[:-1])
+
+
+def cone(x, top, foot, half):
+    side = [(x + half * min(1, (k / 14) ** .5 * 1.1), top + (foot - top) * k / 14) for k in range(15)]
+    clipped([(2 * x - a, b) for a, b in side[:0:-1]] + side)
+
+
+def hedge(x0, x1, top, foot):
+    """Clipped box."""
+    art.solid('mid', [(x0, foot)] + [(x0 + (x1 - x0) * k / 40, top + rnd.uniform(-1.4, 1.4)) for k in range(41)] + [(x1, foot)])
+
+
+def rose(x, y, r):
+    art.solid('fine', curve([(x + r * (1 + .1 * (k % 2)) * cos(k * pi / 5), y + r * (1 + .1 * (k % 2)) * sin(k * pi / 5)) for k in range(10)], close=True, steps=3)[:-1])
+    art.stroke('fine', curve([(x + r * t * .8 * cos(1 + 9 * t), y + r * t * .8 * sin(1 + 9 * t)) for t in (k / 12 for k in range(1, 13))], steps=2))
+
+
+def roses(x0, x1, top, foot, blooms):
+    ridge = [(x0 + (x1 - x0) * k / 24, top + 4 + 5 * sin(k * 1.3) + rnd.uniform(-2, 2)) for k in range(25)]
+    art.solid('mid', foliage([(x0, foot)] + ridge + [(x1, foot)], rnd, 8, 1.2))
+    for k in range(blooms):
+        x = x0 + (x1 - x0) * (k + .5) / blooms + rnd.uniform(-7, 7)
+        rose(x, top + (9 if k % 2 else 19) + rnd.uniform(-3, 3), rnd.uniform(5.6, 6.8))
+
+
+for s, x0, x1 in both(262, 566):
+    ball(MID + s * 446, 648, 27, 716)
+    cone(MID + s * 497, 584, 716, 17)
+    ball(MID + s * 545, 662, 25, 720)
+    hedge(x0 + (18 if s > 0 else -12), x1 + (12 if s > 0 else -18), 706, 728)
+    dome(MID + s * 326, 548, 646, 80, 752)
+    roses(x0 + 6, x1 - 6, 748, 782, 8)
+    hedge(x0, x1, 776, FRONT - 2)
+
+
+# ---------- marble benches with scrolled backs ----------
+def scroll(x, y, r, s):
+    art.solid('mid', ring(x, y, r, steps=20)[:-1])
+    art.stroke('fine', [(x + s * r * .78 * (1 - t) * cos(11 * t), y + r * .78 * (1 - t) * sin(11 * t)) for t in (k / 26 for k in range(24))])
+
+
+for s, x0, x1 in both(118, 250):
+    c, w = (x0 + x1) / 2, (x1 - x0) / 2
+    top = [(d * w, h) for d, h in ((-1, 751), (-.8, 750), (-.5, 744), (-.24, 735), (-.1, 733), (.1, 733), (.24, 735), (.5, 744), (.8, 750), (1, 751))]
+    art.solid('mid', [(x0, 768)] + curve([(c + d, h) for d, h in top], steps=5) + [(x1, 768)])
+    art.stroke('fine', curve([(c + d * .9, h + 5) for d, h in top], steps=4))
+    level('fine', x0 + 4, x1 - 4, 761)
+    for d, side in ((-1, -1), (1, 1)):
+        scroll(c + d * (w - 2), 750, 6, side)
+        scroll(c + d * 7, 734, 6, -side)
+    art.solid('mid', box(x0 + 3, 774, x1 - 3, 794))
+    tiles = 9
+    for k in range(tiles):                      # painted palmettes
+        a = x0 + 3 + (x1 - x0 - 6) * k / tiles
+        m = a + (x1 - x0 - 6) / tiles / 2
+        if k:
+            art.stroke('fine', [(a, 774), (a, 794)])
+        for turn in (-1.05, -.5, 0, .5, 1.05):
+            art.stroke('fine', bow((m, 791), (m + 5 * sin(turn), 785), (m + 5.6 * sin(turn), 790 - 11 * cos(turn))))
+    art.solid('mid', box(x0 - 2, 767, x1 + 2, 774))
+
+# ---------- the fountain ----------
+def octagon(y, rx, ry):
+    return [(MID + rx * cos(a), y + ry * sin(a)) for a in (pi / 8 + k * pi / 4 for k in range(8))]
+
+
+# the paving is left out where the water falls, so that the water can be seen
+spill = bow((57, 709), (68, 713), (67, 779), steps=14)      # the outermost stream
+art.solid(None, [(MID + x, y) for x, y in spill] + [(MID - x, y) for x, y in spill[::-1]])
+Y = 780
+rim, foot = octagon(Y, 98, 17), octagon(Y + 17, 98, 17)
+art.solid('bold', [rim[3], foot[3], foot[2], foot[1], foot[0], rim[0], rim[7], rim[6], rim[5], rim[4]])
+outline('bold', rim)
+well = octagon(Y, 84, 12.5)
+outline('mid', well)
+art.stroke('mid', *[[rim[k], foot[k]] for k in (1, 2)])
+for a, b in ((0, 1), (1, 2), (2, 3)):           # a line of small tiles
+    for t0 in (5, 12):
+        art.stroke('fine', [(rim[a][0], rim[a][1] + t0), (rim[b][0], rim[b][1] + t0)])
+    count = 16 if a == 1 else 6
+    for k in range(count):
+        t = (k + .5) / count
+        x, y = rim[a][0] + (rim[b][0] - rim[a][0]) * t, rim[a][1] + (rim[b][1] - rim[a][1]) * t + 8.5
+        outline('fine', [(x - 1.9, y), (x, y - 2.6), (x + 1.9, y), (x, y + 2.6)])
+art.solid('mid', [(MID - 17, 772), (MID + 17, 772), (MID + 17, 784), (MID + 10, 787), (MID - 10, 787), (MID - 17, 784)])
+stem = [(12, 772), (12, 768), (9, 765), (14, 757), (15, 748), (12, 739), (9.5, 731), (12, 724)]
+side = curve([(MID + a, b) for a, b in stem], steps=5)
+art.solid('mid', side + [(2 * MID - a, b) for a, b in side[::-1]])
+level('fine', MID - 12, MID + 12, 768)
+level('fine', MID - 9.6, MID + 9.6, 734)
+for d in (-1, 1):                               # carved garlands
+    art.stroke('fine', curve([(MID + d * 13, 745), (MID + d * 7, 752), (MID, 746)], steps=5), curve([(MID + d * 13, 749), (MID + d * 7, 757), (MID, 750)], steps=5),
+               curve([(MID + d * 3, 737), (MID + d * 7, 741), (MID + d * 4, 744)], steps=4))
+lobes = 9
+under = [(MID - 56, 709)] + curve([(MID - 56, 709), (MID - 46, 718), (MID - 24, 725), (MID, 727), (MID + 24, 725), (MID + 46, 718), (MID + 56, 709)], steps=5)
+art.solid('bold', under)
+for k in range(1, lobes):
+    d = -1 + 2 * k / lobes
+    art.stroke('fine', bow((MID + 56 * d, 712), (MID + 44 * d, 721), (MID + 14 * d, 726)))
+lip = []
+for k in range(72):                             # the scalloped lip
+    a = 2 * pi * k / 72
+    lip.append((MID + (57 + 1.6 * cos(18 * a)) * cos(a), 708 + (8 + 1 * cos(18 * a)) * sin(a)))
+art.solid('bold', lip)
+outline('fine', ring(MID, 708, 50, 5.4, steps=30)[:-1])
+spout = [(6, 709), (6, 703), (3.4, 700), (5, 695), (3.6, 690), (1.8, 688), (0, 684)]
+side = [(MID + a, b) for a, b in spout]
+art.solid('mid', side + [(2 * MID - a, b) for a, b in side[::-1]])
+
+# ---------- its water, which runs while the fountain is on the screen: see .water in site.css ----------
+# Every line is given a length of 100, so that the same dashes and timings suit them all.
+def line(kind, x0, y0, xc, yc, x1, y1, style=''):
+    return f'<path class="fine {kind}" pathLength="100"{f' style="{style}"' if style else ''} d="M{x0:g} {y0:g}Q{xc:g} {yc:g} {x1:g} {y1:g}"/>'
+
+
+wet = random.Random(5)
+water = []
+
+
+def fall(x0, y0, xc, yc, x1, y1, start, slow, hop):
+    """One stream: its thread of water, the glints running down it, the rings it makes and the drops it throws up."""
+    d = 1 if x1 > MID else -1
+    water.append(line('thread', x0, y0, xc, yc, x1, y1, f'--start:{start}s'))
+    water.append(line('glint', x0, y0, xc, yc, x1, y1, f'--start:{start}s;--slow:{slow}s'))
+    for k in range(2):
+        water.append(f'<ellipse class="fine ripple" style="--start:{start + .5 + k * .7:.2f}s" cx="{x1:g}" cy="{y1:g}" rx="{4 + hop * .7:g}" ry="{.8 + hop * .1:g}"/>')
+    for k in range(6):
+        reach, up = d * hop * (-1, -.6, -.25, .35, .7, 1.1)[k] * wet.uniform(.8, 1.15), hop * wet.uniform(1.3, 2.2)
+        water.append(line('drop', x1, y1, x1 + reach * .5, y1 - up, x1 + reach, y1 + 1, f'--start:{start + .4 + wet.random() * .9:.2f}s;--slow:{wet.uniform(.7, 1.05):.2f}s'))
+
+
+for d in (-1, 1):
+    for reach, peak, slow in ((16, 640, 1.0), (30, 646, .9), (43, 655, .85)):       # leaping from the spout into the bowl
+        fall(MID + d * 1.2, 684, MID + d * reach * .55, peak, MID + d * reach, 707, 0, slow, 5)
+    for x, y, end, low in ((57, 709, 67, 779), (47, 713, 52, 784), (32, 716, 35, 787)):   # spilling over the lip into the pool
+        fall(MID + d * x, y, MID + d * (end + 1), y + 4, MID + d * end, low, .6, wet.uniform(.85, 1.1), 11)
+art.moving('water', (490, 650, 220, 160), ''.join(water))
+
+art.save()

@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Caro & Suri</title>
+  <link rel="icon" href="logo.svg?v=3">
+  <script>
+    // Guests who have already been through the invitation go straight to the website's home page.
+    // site.js leaves this note in their browser; adding ?intro to the address plays the opening again.
+    try {
+      if (__INVITE_LINK__ && localStorage.getItem('caro-suri-visited') && !new URLSearchParams(location.search).has('intro')) {
+        location.replace('home.html');
+      }
+    } catch (e) { /* storage blocked (e.g. private browsing): just show the opening */ }
+  </script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --lattice-color: #fff;
+    }
+
+
+    html, body {
+      width: 100%;
+      height: 100%;
+    }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      background-color: #000;
+    }
+
+    :root {
+      --logo-size: min(88vw, 82dvh);
+    }
+
+    #logo {
+      width: var(--logo-size);
+      height: var(--logo-size);
+      overflow: visible;
+    }
+
+    #logo path { fill: #fff; }
+
+    /* Die-cut paper lattice behind the logo */
+    #logo #lattice-tile path { fill: var(--lattice-color); }
+    #logo #lattice-hole { fill: #000; }
+    body.photo-background #logo .flower-fill { fill: var(--flower-fill); }
+    body.photo-background #logo .outline { stroke: var(--outline-colour); stroke-width: 6.7px; }  /* matches the logo lines */
+    body.photo-background #logo g path:not(.outline):not(.flower-fill) { fill: var(--line-colour); stroke: var(--line-colour); stroke-width: 2.2; stroke-linejoin: round; }
+    /* The flower's shadow is a layer of its own, so phones needn't redraw it for every frame of the animation */
+    #flower-shadow { position: fixed; left: calc(50vw - var(--logo-size) / 2); top: calc(50dvh - var(--logo-size) / 2); width: var(--logo-size); height: var(--logo-size); overflow: visible; pointer-events: none; will-change: opacity;
+      filter: drop-shadow(0 3px 4px rgba(40, 20, 10, 0.4)) drop-shadow(0 14px 26px rgba(20, 10, 5, 0.4)); }
+    #flower-shadow ~ #logo { position: relative; }
+    #logo .wood-panel { fill: #fff; }
+
+    /* Stained glass versions: dappled sunlight drifting slowly across the glass */
+    .dapple { animation: dapple-sway 11s ease-in-out infinite; }
+    .dapple.slow { animation: dapple-sway-2 17s ease-in-out infinite; }
+
+    @keyframes dapple-sway {
+      0%, 100% { transform: translate(0px, 0px); }
+      50%      { transform: translate(-70px, 40px); }
+    }
+
+    @keyframes dapple-sway-2 {
+      0%, 100% { transform: translate(0px, 0px); }
+      50%      { transform: translate(55px, -30px); }
+    }
+
+    /* Photo background versions: a photo sized from the logo and positioned so a chosen point of it
+       (--bg-cx, --bg-cy, as fractions of the image) sits exactly under the flower's centre.
+       --bg-scale is the image width in logo widths; --bg-aspect is its height / width. */
+    body.photo-background {
+      --bg-w: calc(var(--logo-size) * var(--bg-scale));
+      --bg-h: calc(var(--bg-w) * var(--bg-aspect));
+      background-color: var(--bg-colour);
+      background-image: var(--bg-image);
+      background-repeat: var(--bg-repeat);
+      background-size: var(--bg-w) var(--bg-h);
+      background-position: calc(50vw - var(--bg-w) * var(--bg-cx)) calc(50dvh - var(--bg-h) * var(--bg-cy));
+    }
+
+    /* Invitation link: a gentle prompt once the logo has finished; tapping fades into the invitation */
+    .enter-hint {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: max(5dvh, 24px);
+      text-align: center;
+      color: #491b12;
+      font-family: 'Encode Sans Expanded', 'Ysabeau', sans-serif; /* the small capitals of the cover */
+      font-weight: 500;
+      font-size: clamp(16px, min(2.9dvh, 4.8vw), 25px);
+      line-height: 1.1;
+      letter-spacing: 0.17em;
+      text-shadow: 0 0 5px rgba(255, 248, 234, 0.75), 0 0 12px rgba(255, 246, 228, 0.5);
+      z-index: 2; /* above the waiting invitation */
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.2s ease;
+    }
+
+    /* the halo: a soft breath of warm light behind the words */
+    .enter-hint span { position: relative; display: inline-block; padding-left: 0.17em; }
+    .enter-hint span::before {
+      content: ''; position: absolute; z-index: -1; inset: -1.5em -2.4em;
+      background: radial-gradient(closest-side, rgba(255, 246, 228, 0.7), rgba(255, 243, 220, 0.5) 45%, rgba(255, 240, 212, 0.18) 74%, rgba(255, 240, 212, 0));
+    }
+
+    .enter-hint.shown {
+      opacity: 1;
+      animation: hint-breathe 2.8s ease-in-out 1.2s infinite;
+    }
+
+    @keyframes hint-breathe {
+      50% { opacity: 0.72; }
+    }
+
+    #logo .outline {
+      fill: none;
+      stroke: #fff;
+      stroke-linejoin: round;
+    }
+  </style>
+</head>
+<body>
+  <svg id="logo" viewBox="-540 -540 1080 1080" aria-label="Caro and Suri logo" role="img">
+    <defs>
+      <!-- One tile of the die-cut lattice: a square opening with softly rounded corners,
+           surrounded by half a bar on every side. Rotated 45 degrees for the diagonal grid. -->
+      <pattern id="lattice-tile" patternUnits="userSpaceOnUse" x="-85" y="-85" width="170" height="170"
+               patternTransform="translate(0 36) rotate(45)">
+        <path fill-rule="evenodd" d="M0 0H170V170H0Z M24 9H146Q161 9 161 24V146Q161 161 146 161H24Q9 161 9 146V24Q9 9 24 9Z"/>
+      </pattern>
+      <!-- The lattice stops at the logo's flower outline, so it never runs behind the logo. -->
+      <mask id="lattice-cutout" maskUnits="userSpaceOnUse" x="-6000" y="-6000" width="12000" height="12000">
+        <rect x="-6000" y="-6000" width="12000" height="12000" fill="#fff"/>
+        <path id="lattice-hole" fill="#000"/>
+      </mask>
+    </defs>
+    <g id="lattice" opacity="0">
+      <rect x="-6000" y="-6000" width="12000" height="12000" fill="url(#lattice-tile)" mask="url(#lattice-cutout)"/>
+    </g>
+  </svg>
+
+  <script>
+    // Logo artwork, drawn by tools/landing/logo.py from the font Zaslia. Coordinates are centered on the flower.
+    const GEOM = __GEOM__;
+
+    // Each letter twice: as it is in the finished logo, then complete, as it first appears.
+    const LETTERS = __LETTERS__;
+
+    // Timeline (seconds after the page loads)
+    // Steps overlap so each one flows straight into the next, with no pauses.
+    const T = {
+      lettersIn:  [0.50, 1.20],  // C and S fade in side by side
+      combine:    [0.95, 2.45],  // they glide together and overlap
+      retract:    [1.25, 2.20],  // the pieces the other letter takes over melt away
+      multiply:   [2.20, 3.75],  // five copies fan out into the flower
+      gaps:       [3.35, 4.05],  // line breaks fade in where strokes cross
+      outline:    [3.55, 5.00],  // flower outline draws itself
+      lattice:    [5.00, 5.80],  // paper lattice fades in once the logo is complete
+      sunlight:   [5.40, 7.20],  // (stained glass version) sunlight warms up behind the glass
+    };
+
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.getElementById('logo');
+
+    function el(tag, attrs, parent) {
+      const e = document.createElementNS(NS, tag);
+      for (const k in attrs) e.setAttribute(k, attrs[k]);
+      parent.appendChild(e);
+      return e;
+    }
+
+    // Set to false to show the logo on its own, without the paper lattice.
+    const SHOW_GRID = __SHOW_GRID__;
+
+    // Lattice proportions. The walnut version has chunkier bars, like the reference wood panels, and a
+    // different grid offset so no tiny slivers of glass are left beside the flower.
+    const CHUNKY_BARS = __WOOD__;
+    const GRID_SHIFT = CHUNKY_BARS ? 162 : 36;
+    const tilePattern = document.getElementById('lattice-tile');
+    tilePattern.setAttribute('patternTransform', `translate(0 ${GRID_SHIFT}) rotate(45)`);
+    if (CHUNKY_BARS) {
+      // One 170-unit tile: 22 units of bar on each side, opening corners rounded by 18.
+      tilePattern.querySelector('path').setAttribute('d',
+        'M0 0H170V170H0Z M40 22H130Q148 22 148 40V130Q148 148 130 148H40Q22 148 22 130V40Q22 22 40 22Z');
+    }
+
+    // Photo background version: a flower in one flat colour, with the logo lines and (unless it is 'none') an outline.
+    const PHOTO_BACKGROUND = __PHOTO_BACKGROUND__;
+    const OUTLINE_FROM_START = __OUTLINE_FROM_START__;
+    let medallion = null, shadow = null;
+    if (PHOTO_BACKGROUND) {
+      document.body.classList.add('photo-background');
+      document.body.style.setProperty('--flower-fill', '__FLOWER_FILL__');
+      document.body.style.setProperty('--outline-colour', '__OUTLINE_COLOUR__');
+      document.body.style.setProperty('--line-colour', '__LINE_COLOUR__');
+      const BACKGROUND = __BACKGROUND__;
+      for (const [key, value] of Object.entries(BACKGROUND)) {
+        // 'logo-size' overrides how big the logo is on screen; everything else styles the photo.
+        if (key === 'logo-size') document.documentElement.style.setProperty('--logo-size', value);
+        else document.body.style.setProperty(`--bg-${key}`, value);
+      }
+      medallion = el('g', { opacity: 0 }, svg);
+      const edged = '__OUTLINE_COLOUR__' !== 'none';
+      el('path', { d: edged ? GEOM.holePath : GEOM.outline, class: 'flower-fill' }, medallion);
+      if (!edged) {
+        svg.insertAdjacentHTML('beforebegin', `<svg id="flower-shadow" viewBox="-540 -540 1080 1080" aria-hidden="true"><path d="${GEOM.outline}" fill="__FLOWER_FILL__"/></svg>`);
+        shadow = document.getElementById('flower-shadow');
+      }
+      if (OUTLINE_FROM_START && edged) {
+        // The outline is part of the flower from the start, instead of tracing itself at the end.
+        el('path', { d: GEOM.outline, class: 'outline', fill: 'none', stroke: '#fff' }, medallion);
+      }
+    }
+
+    const lattice = document.getElementById('lattice');
+    if (!SHOW_GRID) {
+      lattice.remove();
+      delete T.lattice;
+    }
+    document.getElementById('lattice-hole').setAttribute('d', GEOM.holePath);
+
+    // ---- Stained glass (optional): coloured, hammered-glass panes in the lattice openings,
+    // lit from behind by low sunlight from the upper right.
+    const STAINED_GLASS = __STAINED_GLASS__;
+
+    // Glass colours sampled from the stained-glass reference photos, brightened as if backlit.
+    // Each entry is [colour, how often it appears].
+    const GLASS_COLOURS = [
+      ['#f29a1f', 5], ['#ffc93c', 5], ['#ff7a1a', 3], ['#e0a632', 3],  // ambers and golds
+      ['#ffe8b0', 4], ['#fff6e2', 3],                                   // clear and champagne
+      ['#c8241b', 2], ['#8f0f1a', 1], ['#ff9a7a', 3], ['#ff9fc4', 2],   // reds, peach, pink
+      ['#7a1f5a', 1],                                                   // plum
+      ['#1f44d6', 2], ['#4fa3ff', 3], ['#8fe0ea', 2], ['#7c84ff', 1],   // blues
+      ['#7fc46a', 3], ['#1f9a52', 2], ['#a8d23a', 2], ['#8c9a24', 1],   // greens
+    ];
+
+    // Paints a soft grey map of sun flecks (light) and leaf shadow (dark), mid-grey = no change.
+    function dappleTexture(textureSeed) {
+      let s = textureSeed * 7919;
+      const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+      const size = 512;
+      const sketch = document.createElement('canvas');
+      sketch.width = sketch.height = size;
+      const g = sketch.getContext('2d');
+      g.fillStyle = '#626262';
+      g.fillRect(0, 0, size, size);
+      const blob = (x, y, r, colour, alpha) => {
+        const grad = g.createRadialGradient(x, y, 0, x, y, r);
+        grad.addColorStop(0, `rgba(${colour},${alpha})`);
+        grad.addColorStop(1, `rgba(${colour},0)`);
+        g.fillStyle = grad;
+        g.beginPath();
+        g.arc(x, y, r, 0, Math.PI * 2);
+        g.fill();
+      };
+      for (let i = 0; i < 80; i++) blob(rnd() * size, rnd() * size, 18 + rnd() * 40, '0,0,0', 0.7);      // leaf shade
+      for (let i = 0; i < 200; i++) {                                                               // sun flecks
+        const x = rnd() * size, y = rnd() * size;
+        for (let k = 0; k < 3; k++) blob(x + (rnd() - 0.5) * 26, y + (rnd() - 0.5) * 26, 5 + rnd() * 13, '255,250,235', 0.85);
+      }
+      const soft = document.createElement('canvas');
+      soft.width = soft.height = size;
+      const sg = soft.getContext('2d');
+      sg.filter = 'blur(3px)';
+      sg.drawImage(sketch, 0, 0);
+      return soft.toDataURL('image/png');
+    }
+
+    let sunlight = null;
+    if (STAINED_GLASS) {
+      const defs = svg.querySelector('defs');
+      const latticeRect = lattice.querySelector('rect');
+      // Apply the cut-out to the whole lattice so the glass stops at the flower outline too.
+      latticeRect.removeAttribute('mask');
+      lattice.setAttribute('mask', 'url(#lattice-cutout)');
+
+      defs.insertAdjacentHTML('beforeend', `
+        <filter id="hammered" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" x="-2400" y="-2400" width="4800" height="4800">
+          <!-- smooth dimples like hammered glass -->
+          <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="2" seed="11" result="rough"/>
+          <feGaussianBlur in="rough" stdDeviation="2.5" result="noise"/>
+          <!-- light bends through the dimples: brighter and darker patches of the same colour -->
+          <feDiffuseLighting in="noise" surfaceScale="4" diffuseConstant="1.08" lighting-color="#fff" result="shade">
+            <feDistantLight azimuth="315" elevation="62"/>
+          </feDiffuseLighting>
+          <feComposite in="SourceGraphic" in2="shade" operator="arithmetic" k1="1" result="tinted"/>
+          <!-- glossy glints where the sun catches the ripples -->
+          <feSpecularLighting in="noise" surfaceScale="5" specularConstant="0.75" specularExponent="90"
+                              lighting-color="#fff4dc" result="glint">
+            <feDistantLight azimuth="315" elevation="62"/>
+          </feSpecularLighting>
+          <feComposite in="glint" in2="SourceAlpha" operator="in" result="glintIn"/>
+          <feComposite in="tinted" in2="glintIn" operator="arithmetic" k2="1" k3="0.12" result="glass"/>
+          <!-- a soft glow of light inside the glass -->
+          <feGaussianBlur in="glass" stdDeviation="22" result="blur"/>
+          <feColorMatrix in="blur" type="matrix" values="0.25 0 0 0 0  0 0.25 0 0 0  0 0 0.25 0 0  0 0 0 1 0" result="bloom"/>
+          <feBlend in="glass" in2="bloom" mode="screen"/>
+        </filter>
+        <radialGradient id="pane-depth" cx="0.5" cy="0.5" r="0.62">
+          <stop offset="0.55" stop-color="#000" stop-opacity="0"/>
+          <stop offset="1" stop-color="#000" stop-opacity="0.38"/>
+        </radialGradient>
+        <pattern id="pane-shade" patternUnits="userSpaceOnUse" x="-85" y="-85" width="170" height="170"
+                 patternTransform="translate(0 ${GRID_SHIFT}) rotate(45)">
+          <rect width="170" height="170" fill="url(#pane-depth)"/>
+        </pattern>
+        <radialGradient id="sun-glow" gradientUnits="userSpaceOnUse" cx="1100" cy="-1250" r="2600">
+          <stop offset="0" stop-color="#ffe9b8" stop-opacity="0.9"/>
+          <stop offset="0.3" stop-color="#ffd98f" stop-opacity="0.5"/>
+          <stop offset="0.7" stop-color="#ffd98f" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="sun-falloff" gradientUnits="userSpaceOnUse" cx="1100" cy="-1250" r="3400">
+          <stop offset="0.3" stop-color="#000" stop-opacity="0"/>
+          <stop offset="1" stop-color="#000" stop-opacity="0.55"/>
+        </radialGradient>`);
+
+      // Glass panes: one square per lattice tile, in the lattice's rotated grid, with a
+      // repeatable random colour that never matches the pane beside or above it.
+      const glass = el('g', { filter: 'url(#hammered)' }, lattice);
+      lattice.insertBefore(glass, latticeRect);
+      const panes = el('g', { transform: `translate(0 ${GRID_SHIFT}) rotate(45)` }, glass);
+      let seed = 20260611;
+      const random = () => {
+        seed = (seed + 0x6d2b79f5) | 0;
+        let r = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+        r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
+        return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+      };
+      const bag = GLASS_COLOURS.flatMap(([colour, weight]) => Array(weight).fill(colour));
+      const chosen = {};
+      const R = 2300, n = 20;
+      for (let i = -n; i <= n; i++) {
+        for (let j = -n; j <= n; j++) {
+          const x = (i - j) * 170 * Math.SQRT1_2, y = (i + j) * 170 * Math.SQRT1_2 + GRID_SHIFT;
+          if (Math.abs(x) > R || Math.abs(y) > R) continue;
+          let colour;
+          do { colour = bag[Math.floor(random() * bag.length)]; }
+          while (colour === chosen[`${i - 1},${j}`] || colour === chosen[`${i},${j - 1}`]);
+          chosen[`${i},${j}`] = colour;
+          el('rect', { x: i * 170 - 85, y: j * 170 - 85, width: 170, height: 170, fill: colour }, panes);
+        }
+      }
+
+      // Thick-glass depth at the edge of each pane, then the sunlight: a warm glow
+      // strongest towards the upper right, fading across the lattice.
+      // Note: the light layers fade individually. Fading their parent group instead would make the
+      // browser blend them as flat grey until the fade ends, then suddenly switch (a visible colour jump).
+      sunlight = el('g', {}, lattice);
+      lattice.insertBefore(sunlight, latticeRect);
+      el('rect', { x: -2400, y: -2400, width: 4800, height: 4800, fill: 'url(#pane-shade)' }, lattice)
+      lattice.insertBefore(lattice.lastChild, sunlight);
+      el('rect', { x: -2400, y: -2400, width: 4800, height: 4800, fill: 'url(#sun-falloff)' }, sunlight);
+      el('rect', { x: -2400, y: -2400, width: 4800, height: 4800, fill: 'url(#sun-glow)',
+                   style: 'mix-blend-mode: soft-light' }, sunlight);
+
+      // Dappled light: soft patches of sun and leaf-shade on the glass, drifting slowly as if
+      // leaves outside are moving in a breeze. Two layers move at different speeds.
+      for (const [layerSeed, cls, blend, strength] of [[3, 'dapple', 'overlay', 0.9], [9, 'dapple slow', 'soft-light', 0.8]]) {
+        el('image', {
+          href: dappleTexture(layerSeed), x: -2400, y: -2400, width: 4800, height: 4800,
+          preserveAspectRatio: 'none', class: cls, opacity: strength, style: `mix-blend-mode: ${blend}`,
+        }, sunlight);
+      }
+    }
+
+    const flower = el('g', {}, svg);
+    const units = [];
+    const fills = [];
+    for (let k = 0; k < 5; k++) {
+      const unit = el('g', {}, flower);
+      const c = el('g', {}, unit);
+      el('path', { d: GEOM.cSolid }, c);
+      fills.push(el('path', { d: GEOM.cFill }, c));
+      const s = el('g', {}, unit);
+      el('path', { d: GEOM.sSolid }, s);
+      fills.push(el('path', { d: GEOM.sFill }, s));
+      units.push({ unit, c, s });
+    }
+    const outline = el('path', {
+      d: GEOM.outline, class: 'outline', fill: 'none', stroke: '#fff', 'stroke-width': GEOM.outlineWidth,
+      pathLength: 1, 'stroke-dasharray': '1 1', 'stroke-dashoffset': 1,
+    }, flower);
+
+    // ---- Carved wood (optional, used with the stained glass): the lattice bars and the
+    // centre of the flower become one dark walnut screen, and the logo is carved into it.
+    const WOOD = __WOOD__;
+    let wood = null;
+    if (WOOD) {
+      flower.id = 'logo-art';
+      const defs = svg.querySelector('defs');
+      defs.insertAdjacentHTML('beforeend', `
+        <!-- Bookmatched walnut, centred on the flower -->
+        <pattern id="walnut" patternUnits="userSpaceOnUse" x="-800" y="-800" width="1600" height="1600">
+          <image href="wood.jpg" width="1600" height="1600" preserveAspectRatio="none"/>
+        </pattern>
+        <!-- Where there is wood: every lattice bar, plus a solid panel inside the flower -->
+        <mask id="wood-shape" maskUnits="userSpaceOnUse" x="-2400" y="-2400" width="4800" height="4800">
+          <rect x="-2400" y="-2400" width="4800" height="4800" fill="url(#lattice-tile)"/>
+          <path class="wood-panel" d="${GEOM.panelPath}"/>
+        </mask>
+        <!-- Softly rounded, bevelled edges lit by the sun from the upper right -->
+        <filter id="bevel" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" x="-2400" y="-2400" width="4800" height="4800">
+          <feGaussianBlur in="SourceAlpha" stdDeviation="7" result="bump"/>
+          <feDiffuseLighting in="bump" surfaceScale="9" diffuseConstant="1.15" lighting-color="#fff" result="shade">
+            <feDistantLight azimuth="315" elevation="50"/>
+          </feDiffuseLighting>
+          <feComposite in="SourceGraphic" in2="shade" operator="arithmetic" k1="1" result="shaded"/>
+          <feSpecularLighting in="bump" surfaceScale="9" specularConstant="0.5" specularExponent="25"
+                              lighting-color="#ffe6c0" result="sheen">
+            <feDistantLight azimuth="315" elevation="50"/>
+          </feSpecularLighting>
+          <feComposite in="sheen" in2="SourceAlpha" operator="in" result="sheenIn"/>
+          <feComposite in="shaded" in2="sheenIn" operator="arithmetic" k2="1" k3="0.35" result="lit"/>
+          <feComposite in="lit" in2="SourceAlpha" operator="in"/>
+        </filter>
+        <!-- Carving: a dark groove floor, a shadow cast by the sunlit edge, and light catching the far wall -->
+        <filter id="carve" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" x="-700" y="-700" width="1400" height="1400">
+          <!-- deep, dark groove floor -->
+          <feFlood flood-color="#0a0402" flood-opacity="0.88"/>
+          <feComposite in2="SourceAlpha" operator="in" result="floor"/>
+          <!-- the sunlit edge casts a long shadow down into the groove -->
+          <feOffset in="SourceAlpha" dx="-3.4" dy="3.4" result="shifted"/>
+          <feComposite in="SourceAlpha" in2="shifted" operator="out" result="shadowEdge"/>
+          <feFlood flood-color="#000"/>
+          <feComposite in2="shadowEdge" operator="in"/>
+          <feGaussianBlur stdDeviation="0.9"/>
+          <feComposite in2="SourceAlpha" operator="in" result="shadow"/>
+          <!-- light catches the far wall of the groove -->
+          <feOffset in="SourceAlpha" dx="1.8" dy="-1.8" result="shifted2"/>
+          <feComposite in="SourceAlpha" in2="shifted2" operator="out" result="lightEdge"/>
+          <feFlood flood-color="#ffd7a0" flood-opacity="0.8"/>
+          <feComposite in2="lightEdge" operator="in" result="light"/>
+          <!-- a bright lip on the wood surface along the sunlit side of the cut -->
+          <feOffset in="SourceAlpha" dx="1.6" dy="-1.6" result="lipShift"/>
+          <feComposite in="lipShift" in2="SourceAlpha" operator="out" result="lipEdge"/>
+          <feFlood flood-color="#ffe2bb" flood-opacity="0.35"/>
+          <feComposite in2="lipEdge" operator="in"/>
+          <feGaussianBlur stdDeviation="0.6" result="lip"/>
+          <!-- a soft shadow on the wood surface along the shaded side of the cut -->
+          <feOffset in="SourceAlpha" dx="-1.4" dy="1.4" result="rimShift"/>
+          <feComposite in="rimShift" in2="SourceAlpha" operator="out" result="rimEdge"/>
+          <feFlood flood-color="#000" flood-opacity="0.45"/>
+          <feComposite in2="rimEdge" operator="in"/>
+          <feGaussianBlur stdDeviation="0.8" result="rim"/>
+          <feMerge>
+            <feMergeNode in="rim"/><feMergeNode in="lip"/>
+            <feMergeNode in="floor"/><feMergeNode in="shadow"/><feMergeNode in="light"/>
+          </feMerge>
+        </filter>`);
+
+      // Wood replaces the white lattice bars.
+      lattice.querySelector('rect[fill="url(#lattice-tile)"]').remove();
+      // The page starts as one solid walnut board. When the lattice arrives, the board fades
+      // away to leave the bevelled lattice bars and the flower panel, revealing the glass.
+      document.body.style.backgroundColor = '#2b1b13';
+      const woodLayer = el('g', {}, svg);
+      el('rect', { x: -2400, y: -2400, width: 4800, height: 4800, fill: 'url(#walnut)',
+                   mask: 'url(#wood-shape)', filter: 'url(#bevel)' }, woodLayer);
+      const solid = el('rect', { x: -2400, y: -2400, width: 4800, height: 4800, fill: 'url(#walnut)' }, woodLayer);
+      // The logo is carved into the wood as it animates (a live copy of the animated artwork).
+      const carved = el('use', { href: '#logo-art', filter: 'url(#carve)' }, svg);
+      svg.insertBefore(woodLayer, flower);
+      svg.insertBefore(carved, flower);
+      // The plain artwork itself stays hidden; only its carved copy is seen.
+      const plainLogo = el('g', { opacity: 0 }, svg);
+      plainLogo.appendChild(flower);
+      wood = { solid };
+    }
+
+    // The complete, standalone C and S shown at the start. In the finished logo they share
+    // lines, so as they overlap, the pieces that the other letter takes over melt away.
+    const intro = el('g', {}, units[0].unit);
+    const introC = el('g', {}, intro), introS = el('g', {}, intro);
+    const borrowed = [[introC, LETTERS.c], [introS, LETTERS.s]].map(([g, [shared, whole]]) => {
+      el('path', { d: shared }, g);
+      return el('path', { d: whole }, g);
+    });
+
+    // Where the C and S sit when they first appear, upright and side by side.
+    const INTRO = {
+      c: { x: -178, y: 0, rot: 0, scale: 1.0 },
+      s: { x: 178, y: 0, rot: 0, scale: 1.0 },
+    };
+
+    const clamp = (v) => Math.min(1, Math.max(0, v));
+    const progress = (t, [a, b]) => clamp((t - a) / (b - a));
+    // Gentle in-and-out speed curve; it doesn't linger at either end, so overlapping steps blend smoothly.
+    const ease = (p) => (1 - Math.cos(Math.PI * p)) / 2;
+    const lerp = (a, b, p) => a + (b - a) * p;
+
+    // Place a letter so its pivot point lands at (x, y) with the given rotation and scale.
+    function pose(pivot, x, y, rot, scale) {
+      return `translate(${x} ${y}) rotate(${rot}) scale(${scale}) translate(${-pivot[0]} ${-pivot[1]})`;
+    }
+
+    function render(t) {
+      const pIn = progress(t, T.lettersIn);
+      const pCombine = ease(progress(t, T.combine));
+      const pRetract = ease(progress(t, T.retract));
+      const pMulti = ease(progress(t, T.multiply));
+      const pGaps = progress(t, T.gaps);
+      // The other four copies appear once the first pair has settled into place.
+      const pCopies = progress(t, [T.combine[1], T.combine[1] + 0.3]);
+      const pOutline = ease(progress(t, T.outline));
+
+      // While combining, the C+S pair is centered on screen; as it multiplies,
+      // the whole flower slides so its center ends up in the middle.
+      const shift = 1 - pMulti;
+      const gx = -GEOM.unitCenter[0] * shift;
+      const gy = -GEOM.unitCenter[1] * shift;
+      flower.setAttribute('transform', `translate(${gx} ${gy})`);
+
+      // Until the extra pieces have melted away, the first pair is drawn by the
+      // live "intro" letters; afterwards the finished artwork takes over.
+      const introDone = pRetract >= 1 && pCombine >= 1;
+      intro.setAttribute('display', introDone ? 'none' : 'inline');
+      units[0].c.setAttribute('display', introDone ? 'inline' : 'none');
+      units[0].s.setAttribute('display', introDone ? 'inline' : 'none');
+
+      if (!introDone) {
+        for (const piece of borrowed) piece.setAttribute('opacity', 1 - pRetract);
+
+        const grow = lerp(0.97, 1, pIn);
+        for (const [g, key, pivot] of [[introC, 'c', LETTERS.cCenter], [introS, 's', LETTERS.sCenter]]) {
+          const start = INTRO[key];
+          // Intro positions are given relative to the screen center, so undo the flower shift.
+          const ix = start.x + GEOM.unitCenter[0];
+          const iy = start.y + GEOM.unitCenter[1];
+          g.setAttribute('transform', pose(
+            pivot,
+            lerp(ix, pivot[0], pCombine),
+            lerp(iy, pivot[1], pCombine),
+            lerp(start.rot, 0, pCombine),
+            lerp(start.scale * grow, 1, pCombine),
+          ));
+        }
+      }
+
+      if (medallion) medallion.setAttribute('opacity', progress(t, [0, T.lettersIn[0]]));
+      if (shadow) shadow.style.opacity = progress(t, [0, T.lettersIn[0]]);
+
+      units.forEach(({ unit }, k) => {
+        unit.setAttribute('transform', `rotate(${72 * k * pMulti})`);
+        unit.setAttribute('opacity', k === 0 ? pIn : pCopies);
+      });
+
+      fills.forEach((f) => f.setAttribute('opacity', 1 - pGaps));
+      outline.setAttribute('stroke-dashoffset', OUTLINE_FROM_START ? 1 : 1 - pOutline);
+      // Once fully drawn, drop the dash so the outline's start and end join cleanly.
+      outline.setAttribute('stroke-dasharray', pOutline >= 1 ? 'none' : '1 1');
+      // The outline draws in as a fine line, then thickens to match the lattice bars as the lattice appears.
+      const pLattice = SHOW_GRID ? progress(t, T.lattice) : 0;
+      if (SHOW_GRID) lattice.setAttribute('opacity', pLattice);
+      if (sunlight) {
+        const pSun = ease(progress(t, T.sunlight));
+        for (const layer of sunlight.children) {
+          layer.dataset.full ??= layer.getAttribute('opacity') ?? 1;
+          layer.setAttribute('opacity', layer.dataset.full * pSun);
+        }
+      }
+      if (wood) {
+        // The solid board gives way to the lattice; the carved outline stays fine.
+        wood.solid.setAttribute('opacity', 1 - pLattice);
+      } else {
+        outline.setAttribute('stroke-width', lerp(GEOM.outlineThin, GEOM.outlineWidth, ease(pLattice)));
+      }
+    }
+
+    if (!STAINED_GLASS) delete T.sunlight;
+    const END = Math.max(...Object.values(T).map(([, end]) => end));
+    // Optional: once the logo is complete, invite guests to tap through to the invitation cards.
+    const INVITE_LINK = __INVITE_LINK__;
+    if (INVITE_LINK) {
+      // The invitation leads on from here into home.html without a gap between the pages; nothing else needs that.
+      document.head.insertAdjacentHTML('beforeend', '<style>@view-transition { navigation: auto; }</style>');
+      addEventListener('pagereveal', (e) => { e.viewTransition?.ready.catch(() => {}); e.viewTransition?.skipTransition(); });
+      document.head.insertAdjacentHTML('beforeend',
+        '<link rel="stylesheet" href="fonts/fonts.css?v=3"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Encode+Sans+Expanded:wght@500&display=swap">');
+      const hint = document.createElement('div');
+      hint.className = 'enter-hint';
+      hint.innerHTML = '<span>TAP TO OPEN</span>';
+      document.body.appendChild(hint);
+      let ready = false;
+      setTimeout(() => { ready = true; hint.classList.add('shown'); }, (END + 0.4) * 1000);
+      // The invitation waits in a frame over this page from the moment the logo is complete, showing nothing yet
+      // but the same flower in the same place. A tap sets it moving, so there is no page to load and nothing to
+      // blink. It calls invitationReady once it is painted, handing over the function that starts it.
+      let leaving = false, faded = false, start = null, opened = false, lastResort;
+      const frame = document.createElement('iframe');
+      frame.title = 'Our invitation';
+      frame.inert = true;
+      frame.style.cssText = 'position: absolute; inset: 0; width: 100%; height: 100%; border: 0; z-index: 1; pointer-events: none';
+      frame.src = 'invitation.html#open';
+      setTimeout(() => document.body.append(frame), END * 1000);
+      const begin = () => {
+        if (opened || !faded || !start) return;
+        opened = true;
+        clearTimeout(lastResort);
+        frame.inert = false;
+        frame.style.pointerEvents = 'auto';
+        svg.style.visibility = 'hidden';  // the invitation's own flower takes over
+        // Safari tints its toolbars to match this page's own colour. It misses CSS transitions here and takes
+        // a new colour only every half second or so: step it along, leaving the last step for invitationOpen.
+        const light = [138, 93, 59], dark = [46, 32, 22], begun = performance.now();
+        const darken = setInterval(() => {
+          const t = Math.min(1, (performance.now() - begun) / 1050);
+          document.body.style.backgroundColor = `rgb(${light.map((c, i) => Math.round(c + (dark[i] - c) * t * t * (3 - 2 * t)))})`;
+          if (t === 1) clearInterval(darken);
+        }, 50);
+        history.pushState(null, '', 'invitation.html');  // the address, refresh and Back all behave like a page of its own
+        document.title = frame.contentDocument.title;
+        frame.contentWindow.focus();
+        start();
+      };
+      // The waiting flower brings its own shadow, so it stays hidden until it can take this one's place in a single step:
+      // two shadows together, even for a moment, look like a dark rim flickering round the flower.
+      window.invitationFlower = (flower, waiting) => {
+        flower.style.visibility = waiting ? 'visible' : 'hidden';
+        if (shadow) shadow.style.visibility = waiting ? 'hidden' : 'visible';
+      };
+      window.invitationReady = (go) => { start = go; begin(); };
+      window.invitationOpen = () => { document.body.style.background = frame.style.background = '#2a1d14'; };
+      addEventListener('popstate', () => location.reload());
+      const open = () => {
+        if (!ready || leaving) return;
+        leaving = true;
+        // Stop the breathing first, from wherever it is: Safari would otherwise bring the words back after the fade.
+        hint.style.cssText = `animation: none; transition: none; opacity: ${getComputedStyle(hint).opacity}`;
+        hint.offsetWidth;  // take that in before starting the fade
+        hint.style.transition = 'opacity 320ms ease';
+        hint.style.opacity = 0;
+        setTimeout(() => { faded = true; begin(); }, 330);
+        // If the waiting invitation never reports in, go to it the ordinary way.
+        lastResort = setTimeout(() => { location.href = 'invitation.html#open'; }, 5000);
+      };
+      document.addEventListener('click', open);
+      // Phones may keep this page frozen as it was left; coming back must bring the words back too.
+      addEventListener('pageshow', () => { if (!opened) { hint.style.cssText = ''; leaving = faded = false; } });
+      // Fetch the invitation's pictures while the logo plays.
+      addEventListener('load', () => {
+        for (const page of ['invitation.html', 'invite-art.js?v=20', 'invite-cover.js?v=7', 'invite-morph.js?v=1']) fetch(page).catch(() => {});
+        for (const src of ['stained-glass-wall-soft.webp', 'mehendi-pattern.png', 'lily-border-green.png', 'logo.svg?v=3']) new Image().src = src;
+      });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') open(); });
+    }
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) {
+      render(END);
+    } else {
+      const start = performance.now();
+      const tick = (now) => {
+        const t = (now - start) / 1000;
+        render(t);
+        if (t < END) requestAnimationFrame(tick);
+      };
+      render(0);
+      requestAnimationFrame(tick);
+    }
+  </script>
+</body>
+</html>
