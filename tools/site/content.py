@@ -91,7 +91,7 @@ DAYS = [
     dict(slug='schedule-saturday', name='Saturday', date='May 22, 2027', theme='Meet us in the Garden', time='8PM to late',
          dress='Black tie optional', dress_icon='tuxedo', drawing='pilatos', moving=['pilatos-water'],
          pinterest='https://www.pinterest.com/carolinekwesley/weslani-wedding-western-gala-night/', events=['wedding', 'reception'],
-         dress_more=['Formal eveningwear. Wear a tuxedo if you’d like to, or a dark suit and tie. A long gown or a dressy cocktail dress is just as welcome.',
+         dress_more=['Formal eveningwear. Wear a tuxedo if you’d like to, or a dark suit and tie. A long gown is just as welcome.',
                      'The palace has gardens and old stone floors, so a block heel will be happier than a stiletto.']),
     dict(slug='schedule-sunday', name='Sunday', date='May 23, 2027', theme='Meet us under the Stars', time='6PM to late',
          dress='Colourful Indian attire', dress_icon='kurta', paper='blue', ink='burgundy', drawing='pitamo', moving=['pitamo-ball'],
