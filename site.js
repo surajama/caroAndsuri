@@ -340,6 +340,11 @@ function explore(map, shut) {
   map.addEventListener('pointerdown', () => { if (narrow()) foldKey(true); });
   const routes = legend.querySelector('.key-title'), list = legend.querySelector('.key-walks');
   routes.addEventListener('click', () => { list.hidden = !list.hidden; routes.setAttribute('aria-expanded', !list.hidden); nameStreets(); });
+  // It glows a few times once it is in view, until guests use it
+  const beckoner = new IntersectionObserver(([{ isIntersecting }]) => { if (isIntersecting) { legend.classList.add('beckon'); beckoner.disconnect(); } }, { threshold: 0.8 });
+  beckoner.observe(legend);
+  legend.addEventListener('pointerdown', () => { beckoner.disconnect(); legend.classList.remove('beckon'); });
+  legend.addEventListener('animationend', () => legend.classList.remove('beckon'));
   function layer(button) {
     const on = button.getAttribute('aria-pressed') === 'true', name = button.dataset.layer;
     if (name === 'venues') { map.classList.toggle('no-venues', !on); if (!on) shut(null); }
@@ -754,7 +759,7 @@ if (tale) {
       forest(0.88, 0.12), forest(0.8, 0.33), forest(0.56, 0.47),
     ] : [
       world(0.908, 0.481), below(0.952, world(0, 0.516)), below(0.966, world(0, 0.642)), below(0.962, taipei(0, -0.1)), below(0.9, taipei(0, 0.045)),
-      ...loop(below(0.74, taipei(0, 0.11)), wide * 0.024, -1), below(0.6, taipei(0, 0.22)), taipei(1.09, 0.36), taipei(1, 0.55), taipei(1.04, 0.8),
+      ...loop(below(0.74, taipei(0, 0.11)), wide * 0.024, -1), below(0.6, taipei(0, 0.22)), taipei(1.09, 0.36), taipei(1, 0.55), [taipei(1.04, 0)[0], Math.max(taipei(0, 0.8)[1], end + 4)],
       [wide * 0.63, end + 58], ...loop([wide * 0.79, end + 52], wide * 0.02, 1), [wide * 0.93, end + 110],
       below(0.86, asked(0, 0.02)), below(0.55, asked(0, 0.1)), below(0.37, asked(0, 0.21)), below(0.39, asked(0, 0.4)),
       forest(0.13, 0.47), forest(0.28, 0.428), forest(0.41, 0.424), forest(0.472, 0.49),

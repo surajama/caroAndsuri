@@ -45,7 +45,9 @@ EVENTS = {
     'wedding': dict(
         name='Wedding Ceremony', card=2, paper='cream', ink='olive',
         venue='Casa de Pilatos', maps='Casa de Pilatos Sevilla',
-        about=['We’ll meet you in the palace’s Italian Garden to say our vows.'],
+        about=['We’ll meet you in the palace’s Italian Garden to say our vows. '
+               # from the palace's own foundation, fundacionmedinaceli.org (checked December 2026)
+               'Casa de Pilatos dates back to 1483, and its orchard became this garden in the 16th century.'],
         address=None,
         food=None, tip=None),
     'reception': dict(
@@ -98,13 +100,16 @@ DAYS = [
                      'New to it? A kurta or a ready-made lehenga is an easy place to start.']),
 ]
 
-# place: a line under the title. art: an illustration in story/ (its size in pixels, and what it shows); without one, the words stand alone.
+# place: a line under the title. text: one paragraph per item. art: an illustration in story/ (its size in pixels, and what it shows); without one, the words stand alone.
 STORY = [
     dict(key='met', title='Where we met', place='Taipei', art='taipei', size=(1125, 1910),
-         text='An old legend says an invisible red thread ties together two people who are meant to meet. Ours was tied under the stars.',
+         text=['An old legend says an invisible red thread ties together two people who are meant to meet. Ours was tied under the stars one evening in June 2015, '
+               'when we met in Ximending, Taipei’s lantern-filled neighbourhood.',
+               'Caro had come for a summer of intensive Mandarin. Suri quickly appointed himself her local tour guide, and showed her Taipei through his eyes. '
+               'We spent the next five years living long distance, but our hearts have belonged to each other ever since.'],
          alt='Line drawing of Suri kissing Caro on the cheek, with Taipei 101 and the city behind them'),
     dict(key='asked', title='The proposal', place='Fanal Forest, Madeira', art='madeira', size=(1125, 1500),
-         text='On our ten-year anniversary, Suri proposed on a misty mountaintop in the Fanal Forest of Madeira.',
+         text=['On our ten-year anniversary, Suri proposed on a misty mountaintop in the Fanal Forest of Madeira.'],
          alt='Line drawing of Suri on one knee, holding out a ring to Caro, under the old trees of Fanal Forest'),
 ]
 
@@ -229,10 +234,10 @@ FAQ_PHOTO = ('3L8A4892-2', 'Caro and Suri at a restaurant table in Taipei, holdi
 
 # The city's story in a few lines, under the title of the Explore Sevilla page (guide.html)
 SEVILLA_HISTORY = ('Sevilla is more than 2,000 years old. The Romans called it Hispalis; the Moors, who ruled for five centuries, called it Ishbiliya. '
-                   'Castile took the city in 1248, and in the 1500s trade with the Americas made it one of the richest in Europe. Triana, just across '
-                   'the river, helped give the world flamenco.')
-SEVILLA_INVITATION = ('We encourage you to consult the map below and explore Sevilla through our eyes, by following our customized walking routes or visiting some of our '
-                      'favourite spots. You can also check out some of Sevilla’s most iconic dishes below.')
+                   'Castile took the city in 1248, and in the 1500s trade with the Americas made it one of the richest in Europe.')
+SEVILLA_INVITATION = ('Check out the map below to explore Sevilla through our eyes by toggling on our customized walking routes for thrifting, tapas, or a café crawl. '
+                      'In your free days before our evenings of events, make a visit to some of our favourite stops. '
+                      'You can also check out some of Sevilla’s most iconic dishes below.')
 
 # The Guide page's map: where things are (latitude, longitude). Pitamo is off the map, so it gets a bubble of its own.
 MAP_VENUES = [
@@ -402,6 +407,8 @@ GUIDE = [
          ('Book a cruise', 'https://guadaluxe.com/en/')),
     ]),
 ]
+TASTE_INTRO = ('As you might know, Caro’s quite the chef and Suri is quite the foodie. '
+               'Press a plate or a glass to find out more about some of Andalusia’s most iconic tapas.')
 # The dishes on the table under "Taste": name, words, drawing (from tools/venues/tapas.py, which also sets the table)
 TAPAS = [
     ('Salmorejo', 'A thick, cold tomato soup topped with ham and egg.', 'salmorejo'),

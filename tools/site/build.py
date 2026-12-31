@@ -17,7 +17,7 @@ from urllib.parse import quote
 
 from content import (CHILDREN, SEVILLA_HISTORY, SEVILLA_INVITATION, ARRIVING, DATES, DAYS, DINNER, DRINK, ENGAGEMENT, ENTRY, ENTRY_INTRO, ENTRY_NOTE, ETIAS, EVENTS, FAQ, FAQ_PHOTO, GETTING_AROUND, GUIDE, GUIDE_DRAWINGS,
                      HOTELS, HOTELS_INTRO, JOURNEYS, JOURNEYS_NOTE, MAP_FAR, MAP_LAYERS, MAP_PLACES,
-                     MAP_QUARTERS, MAP_SIGHTS, MAP_VENUES, ROUTES, RSVP_BY, RSVP_ENDPOINT, STORY, TAPAS, WEDDING_HOTEL, WELCOME, WELCOME_MORE)
+                     MAP_QUARTERS, MAP_SIGHTS, MAP_VENUES, ROUTES, RSVP_BY, RSVP_ENDPOINT, STORY, TAPAS, TASTE_INTRO, WEDDING_HOTEL, WELCOME, WELCOME_MORE)
 from flags import FLAGS
 from food import FOOD
 
@@ -458,7 +458,7 @@ def city_map():
     return f'''
     <div class="map-wrap" style="--petals: polygon({petals}); --star: polygon({star(56)})">
     <div class="layers" role="group" aria-label="Show on the map">
-      <button type="button" class="key-toggle" aria-controls="map-key"><span>Map key</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.500L12 15.500L18 9.500"/></svg></button>
+      <button type="button" class="key-toggle" aria-controls="map-key"><span>Choose what to see</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.500L12 15.500L18 9.500"/></svg></button>
       <div class="key" id="map-key">{key}
         <button type="button" class="key-title" aria-expanded="false" aria-controls="map-walks">Walking routes<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.500L12 15.500L18 9.500"/></svg></button>
         <div class="key-walks" id="map-walks" hidden>{switches}<em><i class="star"></i>our favourite stop</em></div>
@@ -568,7 +568,7 @@ def tapas():
                    f'{picture("glass")}</button><div class="place" id="drink-{k}" hidden><b>{name}</b><span>{words}</span></div></li>')
     flame = (ROOT / 'venues' / 'tapas' / 'flame.svg').read_text().strip()
     return f'''<h2>Taste</h2>
-      <p class="table-hint">Press a plate or a glass to find out more.</p>
+      <p class="table-hint">{TASTE_INTRO}</p>
       <div class="table">
         <picture><source media="(max-width: 560px)" srcset="{asset('venues/tapas/cloth-tall.svg')}">{picture('cloth')}</picture>
         <div class="on-table" style="{at('candle')}" aria-hidden="true">{picture('candle')}</div><div class="on-table" style="{at('flame')}" aria-hidden="true">{flame}</div>
@@ -605,7 +605,7 @@ def story():
         return f'<img class="art" id="{c["key"]}" src="{asset(f"story/{c['art']}.webp")}" width="{w}" height="{h}" alt="{plain(c["alt"])}">'
 
     def words(c):
-        return f'<div class="say"><h2>{c["title"]}</h2><p class="theme">{c["place"]}</p><p>{c["text"]}</p></div>'
+        return f'<div class="say"><h2>{c["title"]}</h2><p class="theme">{c["place"]}</p>{"".join(f"<p>{p}</p>" for p in c["text"])}</div>'
     met, asked = STORY
     page('story', 'Our Story', f'''    <div class="tale">
       <svg class="red-thread" aria-hidden="true"><path/><g class="gem"><path d="M0-15V-9M-8-12.5l3 5M8-12.5l-3 5"/></g></svg>

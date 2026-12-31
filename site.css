@@ -289,7 +289,7 @@ main:has(> .band) + .site-footer { margin-top: 0; }
 
 /* The table under "Taste": every thing on it stands at --x --y and is --w wide, in hundredths of the table (1: wide, 2: phones) */
 .table-hint { font-style: italic; }
-.table { position: relative; margin-top: 8px; }
+.table { position: relative; isolation: isolate; margin-top: 8px; }   /* isolate: its layers count only among themselves, so the plates stay beneath the menu */
 .table > picture img { display: block; width: 100%; height: auto; }
 .table ul { list-style: none; margin: 0; padding: 0; }
 .on-table { position: absolute; left: var(--x1); top: var(--y1); width: var(--w1); z-index: var(--z1); margin: 0; pointer-events: none; }
@@ -322,10 +322,10 @@ main:has(> .band) + .site-footer { margin-top: 0; }
 }
 
 .in-threes { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 0 40px; }
-/* "Getting to Sevilla": each way of travelling in a cream bubble of its own */
+/* "Getting to Sevilla": each way of travelling in an olive bubble of its own */
 .entries.bubbles { gap: 20px; }
-.band .bubbles li { padding: 26px 26px 28px; border: 0; border-radius: 30px; background: #e6dfd1; color: var(--brown); }
-.bubbles h3 { margin-bottom: 4px; color: var(--burgundy); }
+.band .bubbles li { padding: 26px 26px 28px; border: 0; border-radius: 30px; background: var(--olive); color: var(--burgundy); }
+.bubbles h3 { margin-bottom: 4px; }
 .bubbles .has-icon { gap: 16px; }
 /* "By air" says the most, so it gets the most room and no bubble is left half empty: a row of its own on tablets, the widest of three on computers */
 @media (min-width: 640px) { .entries.bubbles { grid-template-columns: 1fr 1fr; } .entries.bubbles li:first-child { grid-column: 1 / -1; } }
@@ -651,7 +651,10 @@ main:has(> .tale) + .site-footer { margin-top: 0; }
 
 .met { padding-top: clamp(76px, 7.2vw, 110px); }
 .met .art { width: min(48vw, 700px); margin-top: clamp(-30px, -1vw, 0px); --fade: linear-gradient(90deg, #000 88%, transparent); -webkit-mask: var(--fade); mask: var(--fade); }
-.met .say { position: absolute; left: 55vw; bottom: 23%; width: min(38vw, 470px); }
+.met .say { position: absolute; left: 55vw; top: calc(100% - var(--room, 0px) - min(52vw, 760px)); width: min(39vw, 480px); }   /* beside the drawing, under the thread's first loop */
+.met .say p { max-width: none; }
+@media (min-width: 761px) and (max-width: 1000px) { .met .say { font-size: 1.06rem; line-height: 1.5; } }
+@media (min-width: 761px) and (max-width: 940px) { .met { --room: 130px; padding-bottom: var(--room); } }   /* so the thread has room to turn */
 .stars { position: absolute; left: 47vw; width: 53vw; height: 37vw; fill: none; stroke: var(--burgundy); stroke-width: 1.1; opacity: 0.85; }
 .asked { min-height: min(88vw, 1240px);
   background: linear-gradient(transparent, color-mix(in srgb, var(--olive) 34%, transparent) 50%, color-mix(in srgb, var(--olive) 62%, transparent)); }
@@ -700,7 +703,7 @@ main:has(> .tale) + .site-footer { margin-top: 0; }
   .asked { display: flex; flex-direction: column; min-height: 0; }
   .asked .say { padding: 138px 24px 10px; }
   .asked .art { position: static; order: 2; align-self: flex-end; width: 108vw; max-width: none; }
-  .say p { max-width: 25ch; }
+  .say p, .met .say p { max-width: 25ch; }
   .globe { overflow: hidden; margin-top: 22px; }
   .world { width: 120%; margin-left: -13%; }
   .world .land { stroke-width: 2.6; }
@@ -909,6 +912,11 @@ form .button:hover { background: var(--cream); color: var(--brown); border-color
 .layers.closed .key { display: none; }
 .layers.closed .key-toggle svg { transform: none; }
 .layers { position: absolute; z-index: 5; left: 26px; top: 26px; padding: 2px 8px 0; background: #e6dfd1; border: 1px solid var(--brown); border-radius: 3px; }
+/* it glows a few times when guests first reach the map, so they notice it (site.js), and stops as soon as they use it */
+.layers::before { content: ''; position: absolute; inset: -1px; border-radius: 3px; pointer-events: none; opacity: 0; box-shadow: 0 0 0 4px var(--lilac), 0 0 20px 10px rgba(147, 124, 145, 0.95), 0 0 58px 26px rgba(147, 124, 145, 0.75); }
+.layers.beckon::before { animation: beckon 1.9s ease-in-out 4; }
+@keyframes beckon { 50% { opacity: 1; } }
+@keyframes beckon-still { from, to { opacity: 1; } }
 .layer { display: flex; align-items: center; gap: 11px; padding: 5px 14px 5px 6px; border: 0; border-radius: 3px; background: none; color: var(--brown); font: 600 1.02rem/1.15 var(--text); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .layer > i, .pin i { display: grid; place-items: center; flex: none; border-radius: 50%; border: 1.5px solid var(--c); background: var(--c); color: #efe8da; transition: background 0.2s, color 0.2s, transform 0.2s; }
 .layer > i { width: 32px; height: 32px; }
@@ -1083,6 +1091,7 @@ form .button:hover { background: var(--cream); color: var(--brown); border-color
   html:has(.hero) { scroll-behavior: auto; }
   .scroll-down { animation: none; }
   .burning, .burning .heart, .glow { animation: none; }
+  .layers.beckon::before { animation: beckon-still 6s; }
   .walk-way.on .uncover { animation: none; stroke-dashoffset: 0; }
   .map, .map-city, .map-ground, .walks, .walks * { transition-property: none !important; }   /* site.js measures these as it moves the map */
 }

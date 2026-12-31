@@ -182,6 +182,13 @@
     }
     .nav button:not(:focus-visible) { opacity: 0; pointer-events: none; }
 
+    /* Beside the dots, under the first page only: the arrow from the top of the home page (.scroll-down in site.css), pointing the way the page turns */
+    .nav .turn { --tall: clamp(24px, 4dvh, 36px); left: calc(100% + 4px); top: 3.5px; transform: translateY(-50%); padding: 6px 22px; color: #d7cfbe; transition: opacity 0.5s; }
+    .nav .turn.on { opacity: 1; pointer-events: auto; animation: turn-breathe 2.8s ease-in-out 0.5s infinite; }
+    .turn::before { content: ''; position: absolute; inset: -5px 0; background: radial-gradient(closest-side, rgba(30, 14, 6, 0.5), rgba(30, 14, 6, 0.3) 50%, rgba(30, 14, 6, 0)); }
+    .turn svg { position: relative; display: block; height: var(--tall); fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+    @keyframes turn-breathe { 50% { opacity: 0.72; } }
+
     /* Back to the opening page: the logo, top left */
     .back {
       position: fixed;
@@ -266,7 +273,7 @@
     @media (prefers-reduced-motion: reduce) {
       .sheet, .sheet.turned { transition: opacity 0.4s linear; }
       .sheet.turned { transform: none; }
-      .last.open .enter { animation: none; }
+      .last.open .enter, .nav .turn.on { animation: none; }
       .bloom, .bloom-lines, .enter, .last.open .bloom, .last.open .bloom-lines, .last.open .enter { transition: none; }
     }
   </style>
@@ -309,6 +316,7 @@
   <div class="nav">
     <div class="dots" id="dots"></div>
     <button type="button" id="hint">Next page</button>
+    <button type="button" class="turn" id="turn" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 27 48"><path d="M3 3L24 24L3 45"/></svg></button>
   </div>
   <!-- ?intro makes the opening play even for visitors who have already been to the website -->
   <a class="back" href="index.html?intro" aria-label="Back to the opening page"><span aria-hidden="true">&#8249;</span><img src="logo.svg?v=3" alt="" width="44" height="44"></a>
@@ -320,6 +328,7 @@
     const book = document.getElementById('book');
     const dots = document.getElementById('dots');
     const hint = document.getElementById('hint');
+    const turn = document.getElementById('turn');
     const PAGES = SHEETS.length + 1;  // the cards, then the way into the website
     let last, vellum;
     let sheets = [];
@@ -443,6 +452,7 @@
       last.classList.toggle('open', atEnd);
       last.inert = !atEnd;
       [...dots.children].forEach((dot, i) => dot.classList.toggle('on', i === current));
+      turn.classList.toggle('on', current === 0);
       hint.textContent = atEnd ? 'Enter the website' : 'Next page';
       if (atEnd) prepareHome();
     }
@@ -452,6 +462,7 @@
 
     book.addEventListener('click', next);
     hint.addEventListener('click', next);
+    turn.addEventListener('click', next);
     document.addEventListener('keydown', (e) => {
       if (e.target.closest('a, button')) return;  // let links and buttons handle their own keys
       if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
