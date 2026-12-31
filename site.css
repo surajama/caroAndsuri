@@ -325,7 +325,6 @@ main:has(> .band) + .site-footer { margin-top: 0; }
 /* "Getting to Sevilla": each way of travelling in an olive bubble of its own */
 .entries.bubbles { gap: 20px; }
 .band .bubbles li { padding: 26px 26px 28px; border: 0; border-radius: 30px; background: var(--olive); color: #000; }
-.bubbles .icon { color: var(--burgundy); }
 .bubbles h3 { margin-bottom: 4px; }
 .bubbles .has-icon { gap: 16px; }
 /* "By air" says the most, so it gets the most room and no bubble is left half empty: a row of its own on tablets, the widest of three on computers */
