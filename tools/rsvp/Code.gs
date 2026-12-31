@@ -222,5 +222,5 @@ ${coming ? RSVP_DAYS.map(day).join('\n') + row(text('Hotels, travel tips and the
     `${change}\n${RSVP_SITE}rsvp.html`,
     ...(coming ? RSVP_DAYS.map((d) => [`${d.day}, ${d.date}`, d.events.join(', '), d.time, d.venue, d.dress].join('\n')) : []),
     'Caro & Suri'].filter(Boolean).join('\n\n');
-  return { subject: 'We have your RSVP', htmlBody, body };
+  return { subject: coming ? 'Catch you under the Sevilla stars! We have your RSVP.' : 'We have your RSVP.', htmlBody, body };
 }

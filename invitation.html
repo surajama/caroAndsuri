@@ -80,6 +80,10 @@
     .opening .book, .opening .nav, .opening .back { opacity: 0; }
     .opening .book { will-change: transform, opacity; }
 
+    /* The whole screen round the card turns the page too, and the dots and arrow let a tap through to it */
+    .around { position: fixed; inset: 0; cursor: pointer; }
+    .nav { pointer-events: none; }
+
     .book {
       position: relative;
       width: var(--book-size);   /* replaced by the script with the card's exact size */
@@ -183,8 +187,8 @@
     .nav button:not(:focus-visible) { opacity: 0; pointer-events: none; }
 
     /* Beside the dots, under the first page only: the arrow from the top of the home page (.scroll-down in site.css), pointing the way the page turns */
-    .nav .turn { --tall: clamp(24px, 4dvh, 36px); left: calc(100% + 4px); top: 3.5px; transform: translateY(-50%); padding: 6px 22px; color: #d7cfbe; transition: opacity 0.5s; }
-    .nav .turn.on { opacity: 1; pointer-events: auto; animation: turn-breathe 2.8s ease-in-out 0.5s infinite; }
+    .turn { --tall: clamp(24px, 4dvh, 36px); position: absolute; left: calc(100% + 4px); top: 3.5px; transform: translateY(-50%); padding: 6px 22px; color: #d7cfbe; opacity: 0; transition: opacity 0.5s; }
+    .turn.on { opacity: 1; animation: turn-breathe 2.8s ease-in-out 0.5s infinite; }
     .turn::before { content: ''; position: absolute; inset: -5px 0; background: radial-gradient(closest-side, rgba(30, 14, 6, 0.5), rgba(30, 14, 6, 0.3) 50%, rgba(30, 14, 6, 0)); }
     .turn svg { position: relative; display: block; height: var(--tall); fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
     @keyframes turn-breathe { 50% { opacity: 0.72; } }
@@ -273,7 +277,7 @@
     @media (prefers-reduced-motion: reduce) {
       .sheet, .sheet.turned { transition: opacity 0.4s linear; }
       .sheet.turned { transform: none; }
-      .last.open .enter, .nav .turn.on { animation: none; }
+      .last.open .enter, .turn.on { animation: none; }
       .bloom, .bloom-lines, .enter, .last.open .bloom, .last.open .bloom-lines, .last.open .enter { transition: none; }
     }
   </style>
@@ -312,11 +316,12 @@
       for (const part of [scene, sceneWall, sceneFlower]) part.remove();
     }
   </script>
+  <div class="around" id="around"></div>
   <div class="book" id="book" aria-live="polite"></div>
   <div class="nav">
     <div class="dots" id="dots"></div>
     <button type="button" id="hint">Next page</button>
-    <button type="button" class="turn" id="turn" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 27 48"><path d="M3 3L24 24L3 45"/></svg></button>
+    <div class="turn" id="turn" aria-hidden="true"><svg viewBox="0 0 27 48"><path d="M3 3L24 24L3 45"/></svg></div>
   </div>
   <!-- ?intro makes the opening play even for visitors who have already been to the website -->
   <a class="back" href="index.html?intro" aria-label="Back to the opening page"><span aria-hidden="true">&#8249;</span><img src="logo.svg?v=3" alt="" width="44" height="44"></a>
@@ -460,20 +465,22 @@
     const next = () => { if (current === PAGES - 1) leave(); else show(current + 1); };
     const prev = () => { if (!leaving) show(current - 1); };
 
-    book.addEventListener('click', next);
     hint.addEventListener('click', next);
-    turn.addEventListener('click', next);
     document.addEventListener('keydown', (e) => {
       if (e.target.closest('a, button')) return;  // let links and buttons handle their own keys
       if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
       if (e.key === 'ArrowLeft') prev();
     });
-    let touchX = null;
-    book.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
-    book.addEventListener('touchend', (e) => {
-      const dx = e.changedTouches[0].clientX - touchX;
-      if (Math.abs(dx) > 40) { e.preventDefault(); dx < 0 ? next() : prev(); }
-    });
+    // A tap anywhere turns the page, on the card or round it; so does a swipe.
+    for (const place of [book, document.getElementById('around')]) {
+      let touchX = null;
+      place.addEventListener('click', next);
+      place.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
+      place.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].clientX - touchX;
+        if (Math.abs(dx) > 40) { e.preventDefault(); dx < 0 ? next() : prev(); }
+      });
+    }
     build();
 
     // ---- Into the website ----

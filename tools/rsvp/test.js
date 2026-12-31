@@ -47,6 +47,10 @@ for(const t of ['aubergine-tortelloni.png','&#34;nuts&#34;','A &#38; B','Toastin
 assert.equal(m.htmlBody.match(/Children’s menu/g).length,1); assert(!/undefined|null|NaN/.test(m.htmlBody+m.body)); assert(m.body.includes('Main: Aubergine tortelloni'));
 for(const [,f] of m.htmlBody.matchAll(/com\/email\/([^"]+)"/g)) assert(fs.existsSync(__dirname+'/../../email/'+f),'missing picture '+f);
 assert.deepEqual(rows().slice(saved).map(r=>r[11]),['Sent','','']);
+// the subject: one for a party with anyone coming, another when nobody is
+{const kept=mail; const subject=(...going)=>{mail=[]; assert(post({email:'subject@x.com',guests:going.map((attending,i)=>({name:'G'+i,attending,starter:'Pumpkin',main:'Turbot',dessert:'Chocolate'}))})); return mail[0].subject};
+const stars='Catch you under the Sevilla stars! We have your RSVP.', plain='We have your RSVP.';
+assert.equal(subject(true),stars); assert.equal(subject(true,true),stars); assert.equal(subject(true,false),stars); assert.equal(subject(false,true),stars); assert.equal(subject(false),plain); assert.equal(subject(false,false),plain); mail=kept;}
 copyTo=null; assert(post({email:'no@x.com',guests:[{name:'Rosa',attending:false}]})); assert(!('bcc' in mail[1])); assert(!mail[1].htmlBody.includes('Pilatos')&&mail[1].body.includes('miss you'));
 mailFails=true; assert.deepEqual(send({passcode:'testcode',email:'full@x.com',guests:[{name:'F',attending:false}]}),{ok:true,emailed:false}); assert.equal(rows().at(-1)[11],'Not sent'); mailFails=false;
 mail=[]; for(const e of ['a@b.co,c@d.co','a@b.co;c@d.co','A <a@b.co>']) assert.equal(send({passcode:'testcode',email:e,guests:[{name:'a',attending:false}]}).error,'invalid'); assert.equal(send({...A,passcode:'wrong'}).error,'passcode'); assert.equal(mail.length,0,'refused replies never send email');
