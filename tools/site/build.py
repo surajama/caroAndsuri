@@ -347,7 +347,7 @@ def travel():
     journeys = ''.join(f'<li><p class="day">{day}</p><h3>{venue}</h3><ul class="facts">' + ''.join(f'<li>{TRAVEL_ICONS[i]}<div>{x}</div></li>' for i, x in lines) + '</ul></li>'
                        for day, venue, lines in JOURNEYS)
     page('travel', 'Travel & Accommodations', masthead('Travel & Accommodations', 'blue', 'burgundy')
-         + band('lilac', '#1a0f08', '#34120b', 'Getting to Sevilla', entries([(t, x, '') for _, t, x in ARRIVING], [TRAVEL_ICONS[i] for i, _, _ in ARRIVING], ' in-threes bubbles'))
+         + band('lilac', '#1a0f08', '#34120b', 'Getting to Sevilla', entries([(t, x, '') for _, t, x in ARRIVING], [TRAVEL_ICONS[i] for i, _, _ in ARRIVING], ' in-threes ways'))
          + band('cream', '#2d2011', '#491b12', 'Before you book', f'''
       <div class="first-read">{''.join(f'<p>{p}</p>' for p in ENTRY_INTRO)}</div>
       {passports()}
