@@ -25,6 +25,10 @@ CEILING = json.dumps({  # whole venue ceiling photo; centre = its twelve-pointed
     'scale': '2.02', 'aspect': str(4032 / 3024), 'cx': str(1468 / 3024), 'cy': str(1992 / 4032),
     'logo-size': 'min(88vw, 37dvh)'})
 
+# Counts visits to the front door (https://caronsuri.goatcounter.com). Always as "/", with or without index.html?intro.
+COUNTER = """
+  <script data-goatcounter="https://caronsuri.goatcounter.com/count" data-goatcounter-settings='{"path": "/"}' async src="https://gc.zgo.at/count.js"></script>"""
+
 # Output file -> feature flags
 VARIANTS = {
     'index-white-grid.html':     {'SHOW_GRID': 'true',  'STAINED_GLASS': 'false', 'WOOD': 'false', 'PHOTO_BACKGROUND': 'false', 'OUTLINE_FROM_START': 'false', 'FLOWER_FILL': '#e9b949', 'OUTLINE_COLOUR': '#fff', 'LINE_COLOUR': '#fff', 'BACKGROUND': '{}', 'INVITE_LINK': 'false'},
@@ -45,7 +49,7 @@ letters = json.dumps(json.loads((HERE / 'letters.json').read_text()),
 base = (HERE / 'template.html').read_text().replace('__GEOM__', geom).replace('__LETTERS__', letters)
 
 for name, flags in VARIANTS.items():
-    html = base
+    html = base.replace('__COUNTER__', COUNTER if flags['INVITE_LINK'] == 'true' else '')
     for flag, value in flags.items():
         html = html.replace(f'__{flag}__', value)
     (ROOT / name).write_text(html)

@@ -85,6 +85,11 @@ ARRIVING_FROM_INVITATION = '''
   </script>'''
 
 
+# Counts visits, without cookies: the numbers are at https://caronsuri.goatcounter.com
+# It ignores this computer's preview. index.html and invitation.html carry the same lines.
+COUNTER = '''<script data-goatcounter="https://caronsuri.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>'''
+
+
 def page(slug, title, body, body_class='', on_top='cream'):
     # the home page already has the names, large, in the middle
     wordmark = '' if slug == 'home' else '<a class="wordmark" href="home.html">Caro <span class="amp">&amp;</span> Suri</a>'
@@ -121,6 +126,7 @@ def page(slug, title, body, body_class='', on_top='cream'):
   </footer>
   <script src="{asset('invite-art.js')}"></script>
   <script src="{asset('site.js')}"></script>
+  {COUNTER}
 </body>
 </html>
 '''

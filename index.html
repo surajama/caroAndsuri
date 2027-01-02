@@ -629,6 +629,7 @@
         }, 50);
         history.pushState(null, '', 'invitation.html');  // the address, refresh and Back all behave like a page of its own
         document.title = frame.contentDocument.title;
+        try { goatcounter.count({ path: '/invitation.html' }); } catch (e) { /* no visitor counter: carry on */ }
         frame.contentWindow.focus();
         start();
       };
@@ -678,5 +679,6 @@
       requestAnimationFrame(tick);
     }
   </script>
+  <script data-goatcounter="https://caronsuri.goatcounter.com/count" data-goatcounter-settings='{"path": "/"}' async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
